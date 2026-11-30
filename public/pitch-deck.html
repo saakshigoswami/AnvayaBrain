@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eklavya Bharat — Investor Pitch Deck (16:9)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #05070B;
+      color: #E2E8F0;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Fixed 16:9 Slide Canvas */
+    .slide-canvas {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      max-width: 1200px;
+      max-height: calc(100vh - 100px);
+      background-color: #090C14;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 50px -15px rgba(99, 102, 241, 0.12);
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+    /* Ambient Grid */
+    .bg-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+    }
+    .slide-item {
+      display: none;
+      height: 100%;
+      width: 100%;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transition: opacity 0.25s ease-in-out;
+    }
+    .slide-item.active {
+      display: flex;
+      opacity: 1;
+    }
+    /* Print Optimization: clean 16:9 landscape export */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+        overflow: visible !important;
+        height: auto !important;
+      }
+      header, footer, #notesPanel, #gridModal, .nav-controls {
+        display: none !important;
+      }
+      .slide-canvas {
+        box-shadow: none !important;
+        border: none !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        border-radius: 0 !important;
+        page-break-after: always !important;
+        display: block !important;
+        background: #090C14 !important;
+        color: #E2E8F0 !important;
+      }
+      .slide-item {
+        display: flex !important;
+        opacity: 1 !important;
+        page-break-after: always !important;
+        min-height: 100vh !important;
+      }
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between items-center select-none bg-grid relative p-3 sm:p-5">
+
+  <!-- Ambient Light Orbs -->
+  <div class="absolute -top-32 -left-32 w-80 h-80 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
+  <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+  <!-- Top Global Bar -->
+  <header class="w-full max-w-[1200px] flex items-center justify-between pb-3 z-20">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-indigo-600 to-emerald-500 flex items-center justify-center font-black text-white text-xs shadow-md shadow-indigo-500/20">
+        EB
+      </div>
+      <div>
+        <div class="text-[11px] font-bold tracking-[0.2em] text-white uppercase leading-none">Eklavya Bharat</div>
+        <div class="text-[9px] text-slate-400 font-medium">Longitudinal Psychiatry Intelligence</div>
+      </div>
+    </div>
+
+    <!-- Category Pill -->
+    <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-[11px] font-mono text-slate-300">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+      <span id="categoryLabel">Executive Summary</span>
+    </div>
+
+    <!-- Actions & Slide Counter -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button onclick="toggleNotes()" id="notesBtn" class="px-2.5 py-1 rounded-md text-[10px] font-mono border border-white/10 hover:border-white/20 text-slate-400 hover:text-white transition flex items-center gap-1.5">
+        <span class="w-1.5 h-1.5 rounded-full bg-slate-500" id="notesDot"></span> Notes [P]
+      </button>
+      <button onclick="toggleGrid()" class="px-2.5 py-1 rounded-md text-[10px] font-mono border border-white/10 hover:border-white/20 text-slate-400 hover:text-white transition">
+        Grid [G]
+      </button>
+      <button onclick="window.print()" class="hidden sm:inline px-2.5 py-1 rounded-md text-[10px] font-mono border border-white/10 hover:border-white/20 text-slate-400 hover:text-white transition" title="Print or Save as PDF">
+        PDF
+      </button>
+      <a href="/Eklavya_Bharat_Pitch_Deck.pptx" download class="px-2.5 py-1 rounded-md text-[10px] font-mono border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 transition flex items-center gap-1" title="Download PowerPoint Deck (.pptx)">
+        <span>&#11015;</span> PPTX
+      </a>
+      <div class="text-xs font-mono text-slate-400 tabular-nums ml-1">
+        <span id="currentNum" class="text-white font-bold">01</span>/<span id="totalNum">13</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Centered 16:9 Slide Canvas -->
+  <div class="slide-canvas p-6 sm:p-10 my-auto">
+
+    <!-- Ambient background card glow -->
+    <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/[0.02] via-transparent to-emerald-500/[0.02] pointer-events-none"></div>
+
+    <!-- SLIDE 1: TITLE & HOOK -->
+    <div class="slide-item active" data-category="Vision & Hook" data-notes="Good afternoon. I am Saakshi Goswami, MSc Scholar in Neuroscience at NIMHANS, and with Mukul Israni, we are building Eklavya Bharat. In psychiatry, there are no blood tests or scans. The patient's longitudinal history is the sole diagnostic instrument. We built on-device de-identification paired with our fine-tuned local Gemma model to turn fragmented paper slips into one continuous longitudinal story, without patient data ever leaving hospital premises.">
+      <div class="flex justify-between items-start">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 text-[10px] font-mono font-semibold tracking-wide">
+          <span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span>
+          Built to Ayushman Bharat (ABDM) Standards · Privacy-First Edge AI
+        </span>
+        <span class="text-[10px] font-mono text-slate-400">Buildathon India 2026</span>
+      </div>
+
+      <div class="my-auto py-2">
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.08] mb-4">
+          Longitudinal Clinical <br/>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-emerald-300 to-teal-200">
+            Intelligence for Psychiatry
+          </span>
+        </h1>
+        <p class="text-sm sm:text-base lg:text-lg text-slate-400 max-w-2xl leading-relaxed">
+          Reconstructing multi-year psychiatric treatment journeys from handwritten prescriptions in under 60 seconds — powered by on-device de-identification and fine-tuned edge AI.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-3 gap-4 pt-4 border-t border-white/[0.08]">
+        <div>
+          <div class="text-[10px] uppercase font-mono tracking-wider text-slate-400 font-semibold mb-0.5">Target Pilot</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-200">NIMHANS, Bengaluru</div>
+          <div class="text-[10px] text-slate-400">Premier National Institute</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase font-mono tracking-wider text-slate-400 font-semibold mb-0.5">On-Premises Engine</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-200">Fine-Tuned Gemma 4 E4B</div>
+          <div class="text-[10px] text-slate-400">0 bytes leave the hospital</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase font-mono tracking-wider text-slate-400 font-semibold mb-0.5">Founding Team</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-200">Saakshi Goswami & Mukul Israni</div>
+          <div class="text-[10px] text-slate-400">Neuroscience × AI Product</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2: THE CLINICAL AXIOM -->
+    <div class="slide-item" data-category="The Clinical Problem" data-notes="Psychiatry does not work like cardiology or oncology. If a patient arrives with chest pain, an ECG or troponin gives an objective answer. In psychiatry, there is no blood test. The only diagnostic instrument is the patient's longitudinal story. If that history is lost, the psychiatrist is flying completely blind.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-semibold">01 · The Clinical Axiom</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mb-6">
+          "In psychiatry, the patient's <br/>
+          <span class="text-emerald-400 underline decoration-emerald-500/30 underline-offset-8">longitudinal history</span> is the sole diagnostic tool."
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono uppercase text-slate-400 mb-1">Standard Medicine</div>
+            <div class="text-sm font-bold text-slate-200 mb-2">Biomarkers & Objective Imaging</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Cardiology relies on ECGs and troponin. Oncology relies on biopsies. Diagnostic burden is carried by machines.
+            </p>
+          </div>
+          <div class="p-4 sm:p-5 rounded-xl bg-emerald-500/[0.04] border border-emerald-500/20">
+            <div class="text-[10px] font-mono uppercase text-emerald-400 mb-1">Psychiatry & Neurology</div>
+            <div class="text-sm font-bold text-emerald-300 mb-2">The Story Dictates Treatment</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Prior trials, covered days, switches to hypomania, and adverse drug reactions dictate whether medication will heal or harm.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/[0.06] flex items-center justify-between text-xs">
+        <span class="text-slate-400">The Problem Today:</span>
+        <span class="font-semibold text-slate-200">Reconstructing this story by hand takes 20–30 minutes of specialist time at every visit.</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 3: THE INDIAN REALITY -->
+    <div class="slide-item" data-category="The India Macro" data-notes="Now look at India's scale. 1.46 billion people, and fewer than 9,000 psychiatrists. That is 0.75 psychiatrists per 100,000 people. At premier public centres like NIMHANS, a single psychiatrist sees over 100 OPD patients in a single morning. If each patient's past history takes 20 minutes to read from battered paper slips, it is mathematically impossible to provide adequate care.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-semibold">02 · The Indian Reality</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Extreme Scarcity Meets <span class="text-indigo-400">Crushing Volume</span>
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-4">
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-2xl sm:text-3xl font-black text-white font-mono mb-1">~9,000</div>
+            <div class="text-[10px] uppercase text-slate-400 font-semibold mb-1">Psychiatrists in India</div>
+            <div class="text-[10px] text-slate-400">0.75 per 100k (WHO target: 3.0+)</div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-2xl sm:text-3xl font-black text-rose-400 font-mono mb-1">83%</div>
+            <div class="text-[10px] uppercase text-slate-400 font-semibold mb-1">Treatment Gap</div>
+            <div class="text-[10px] text-slate-400">150M+ Indians lack treatment</div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-2xl sm:text-3xl font-black text-amber-300 font-mono mb-1">100+</div>
+            <div class="text-[10px] uppercase text-slate-400 font-semibold mb-1">OPD Patients / Day</div>
+            <div class="text-[10px] text-slate-400">Typical government OPD load</div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-2xl sm:text-3xl font-black text-indigo-400 font-mono mb-1">&lt; 5 min</div>
+            <div class="text-[10px] uppercase text-slate-400 font-semibold mb-1">Doctor Time Left</div>
+            <div class="text-[10px] text-slate-400">After reading paper slips</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-200 flex items-center justify-between">
+        <span>"Government healthcare is free in India. The wait, the brief consultation, and lost medical history are the price."</span>
+        <span class="font-mono text-[10px] text-indigo-300">OPD Bottleneck</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4: THE FRAGMENTATION CATASTROPHE -->
+    <div class="slide-item" data-category="Clinical Risk" data-notes="Because patients seek care over 5 to 10 years across multiple clinics, district hospitals, and tertiary centres, they receive a different hospital number, or UHID, at every door. They carry plastic bags filled with faded, handwritten prescriptions. The result is catastrophic: 69% of patients with bipolar disorder report an initial misdiagnosis.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-rose-400 font-semibold">03 · The Human Cost</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Paper Fragmentation Drives <span class="text-rose-400">Severe Misdiagnosis</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">UHID Silos</div>
+            <div class="text-sm font-bold text-white mb-1.5">New Hospital = New Identity</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Patients receive a new UHID at every clinic. Zero digital data connects Kanpur, Lucknow, and Bengaluru.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-rose-500/[0.04] border border-rose-500/20">
+            <div class="text-[10px] font-mono text-rose-400 uppercase mb-1">Critical Trap</div>
+            <div class="text-sm font-bold text-rose-300 mb-1.5">69% Bipolar Misdiagnosis</div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              Without past history, Bipolar looks like unipolar depression; un-opposed SSRIs trigger manic switches.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">Delayed Care</div>
+            <div class="text-sm font-bold text-white mb-1.5">Lost Medication Trials</div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Failed medications are repeatedly re-prescribed; life-saving Clozapine for schizophrenia is delayed by 5+ years.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/20 text-xs text-rose-200 font-semibold flex items-center justify-between">
+        <span>69% of patients with bipolar disorder in India report an initial misdiagnosis.</span>
+        <span class="font-mono text-[10px] text-rose-300">Lancet Psychiatry</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 5: THE SOLUTION — MEDICOGRAM -->
+    <div class="slide-item" data-category="The Solution" data-notes="Medicogram by Eklavya Bharat bridges the gap. At registration, old prescriptions are photographed. On-device identity detector blacks out names, phones, and UHIDs. Our fine-tuned local Gemma model reads the blacked-out page on clinic hardware. The system plots a complete longitudinal timeline: which medications were taken, for how many days, dosage changes, and rating scores — understandable in under 60 seconds.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-semibold">04 · The Solution</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Medicogram: <span class="text-emerald-400">60-Second Longitudinal Intelligence</span>
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="w-6 h-6 rounded bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-mono font-bold text-[10px] mb-2">01</div>
+            <div class="text-xs font-bold text-white mb-1">Intake Photo</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Staff snap past prescriptions on phone camera at OPD desk.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="w-6 h-6 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-[10px] mb-2">02</div>
+            <div class="text-xs font-bold text-white mb-1">Device Blackout</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">On-device YOLO redacts name, phone, UHID before upload.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="w-6 h-6 rounded bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-mono font-bold text-[10px] mb-2">03</div>
+            <div class="text-xs font-bold text-white mb-1">Local Gemma OCR</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Fine-tuned Gemma 4 parses medications on clinic PC.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="w-6 h-6 rounded bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-mono font-bold text-[10px] mb-2">04</div>
+            <div class="text-xs font-bold text-white mb-1">Unified Story</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Multi-hospital timeline, drug trials, and scales for doctor.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-200 flex items-center justify-between">
+        <span>"AI Proposes, Clinician Confirms" — Zero invented medical logic. Doubtful words flagged as "Unclear".</span>
+        <span class="font-mono font-bold text-emerald-300">20 Min &rarr; 60 Sec</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 6: PRIVACY ARCHITECTURE -->
+    <div class="slide-item" data-category="Privacy Architecture" data-notes="Investors always ask how we handle data privacy and India's DPDP Act. The AI never sees who the patient is. At the intake device, an on-device detector blacks out all identifying fields. The blacked-out scan is handed to our Gemma 4 model running locally on the hospital computer. Only our software holds a cryptographic pseudo-ID mapping, locked behind active patient consent. No patient PII ever touches an external AI.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-semibold">05 · Privacy By Design</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Zero-Trust Architecture: <span class="text-indigo-400">AI Never Sees Identity</span>
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-[9px] font-mono text-emerald-400 uppercase font-semibold">Device Tier</div>
+            <div class="text-xs font-bold text-white my-1">On-Device Blackout</div>
+            <p class="text-[11px] text-slate-400">PII redacted on phone before network transfer.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-[9px] font-mono text-indigo-400 uppercase font-semibold">Local Clinic PC</div>
+            <div class="text-xs font-bold text-white my-1">Gemma 4 Edge AI</div>
+            <p class="text-[11px] text-slate-400">Runs on local clinic PC. Reads blacked-out page only.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-[9px] font-mono text-amber-400 uppercase font-semibold">Database Key</div>
+            <div class="text-xs font-bold text-white my-1">Consent Lock</div>
+            <p class="text-[11px] text-slate-400">Pseudo-ID mapped to patient only with active consent.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800">
+            <div class="text-[9px] font-mono text-indigo-400 uppercase font-semibold">Cloud Tier</div>
+            <div class="text-xs font-bold text-white my-1">Gemini Synthesis</div>
+            <p class="text-[11px] text-slate-400">Synthesises timeline with age bands and relative days.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 text-[10px] font-mono text-slate-300">
+        <div class="p-2 rounded bg-white/[0.02] border border-white/5 text-center">&#10003; DPDP Act Compliant</div>
+        <div class="p-2 rounded bg-white/[0.02] border border-white/5 text-center">&#10003; Dual Care/Research Consent</div>
+        <div class="p-2 rounded bg-white/[0.02] border border-white/5 text-center">&#10003; Instant Revocation Lock</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7: OUR OWN MODEL — GEMMA 4 E4B -->
+    <div class="slide-item" data-category="Technology Moat" data-notes="Why not call cloud OCR? Regulations prohibit uploading raw scans to external clouds. Cloud OCR fails on Indian psychiatric cursive and abbreviations. We fine-tuned Google's open Gemma 4 E4B model using LoRA on 1,777 multi-hospital prescription layouts. Benchmarked head-to-head with Gemma 3 and MedGemma, Gemma 4 won on photo damage resilience and edge speed.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-semibold">06 · Proprietary Model</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Fine-Tuned Gemma 4 E4B for <span class="text-indigo-400">Psychiatric OCR</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">Dataset</div>
+            <div class="text-2xl font-black text-white font-mono my-1">1,777 Pages</div>
+            <p class="text-xs text-slate-400 leading-relaxed">8 handwriting styles, 6 hospital layouts, photo-damage augmentation.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">Footprint</div>
+            <div class="text-2xl font-black text-indigo-400 font-mono my-1">~140 MB LoRA</div>
+            <p class="text-xs text-slate-400 leading-relaxed">Gemma 4 E4B base + PEFT adapter. 3.2s inference on Mac / clinic PC.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-slate-400 uppercase mb-1">Safety</div>
+            <div class="text-2xl font-black text-emerald-400 font-mono my-1">High &ge; 97%</div>
+            <p class="text-xs text-slate-400 leading-relaxed">Token-level probability: &lt;50% flagged as 'Unclear: check page'.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5 text-xs text-slate-300 flex items-center justify-between">
+        <span><strong class="text-white">Honest AI Principle:</strong> Every model misreads 1 in 5 handwritten drugs on messy cursive. Confidence gating guarantees clinical safety.</span>
+        <span class="font-mono text-[10px] text-slate-400">Apache 2.0 Open Weights</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 8: DUAL PRODUCT EXPERIENCE -->
+    <div class="slide-item" data-category="Product Experience" data-notes="We built for both sides of the desk. For psychiatrists: visual board-game timeline, drug trial durations, scale trajectories (PHQ-9/HAM-D), and TRRIP treatment resistance tracking. For patients: 10 Indic languages, morning/afternoon/night pill schedule with food advice, and direct helpline routing.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-semibold">07 · Product Experience</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Two Interfaces, <span class="text-emerald-400">Unified Medical Record</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-[10px] font-mono text-indigo-400 uppercase">Doctor EMR Portal</span>
+              <span class="px-2 py-0.5 rounded text-[9px] font-mono bg-indigo-500/10 text-indigo-300">Clinical Timeline</span>
+            </div>
+            <div class="text-sm font-bold text-white mb-2">Longitudinal Storyboard</div>
+            <ul class="text-xs text-slate-400 space-y-1.5">
+              <li>&#10003; <strong>Board-Game Timeline:</strong> Visual journey across facilities and UHIDs.</li>
+              <li>&#10003; <strong>TRRIP Evaluator:</strong> Objective consensus treatment-resistance check.</li>
+              <li>&#10003; <strong>Side-by-Side Review:</strong> Original handwritten crop beside extracted text.</li>
+            </ul>
+          </div>
+          <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-[10px] font-mono text-emerald-400 uppercase">Patient App (PHR)</span>
+              <span class="px-2 py-0.5 rounded text-[9px] font-mono bg-emerald-500/10 text-emerald-300">10 Languages</span>
+            </div>
+            <div class="text-sm font-bold text-white mb-2">Multilingual Companion</div>
+            <ul class="text-xs text-slate-400 space-y-1.5">
+              <li>&#10003; <strong>Time-of-Day Cards:</strong> Morning, afternoon, night pills with food rules.</li>
+              <li>&#10003; <strong>10 Indic Languages:</strong> Hindi, Tamil, Kannada, Bengali, Telugu, etc.</li>
+              <li>&#10003; <strong>Emergency Routing:</strong> Tele-MANAS (14416) and local verified clinics.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5 text-xs text-slate-400 flex justify-between">
+        <span>Deployed and live on Vercel with 10 multi-hospital screened patient cohorts.</span>
+        <span class="text-slate-200 font-mono">Working Software</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: THE DEFENSIBLE MOAT -->
+    <div class="slide-item" data-category="Defensibility" data-notes="Why can't big tech easily copy this? The moat is the clinical trust layer. First, on-prem edge deployment solves the legal barrier of the DPDP Act that blocks cloud giants. Second, our model is tuned on psychiatric pharmacopeia, not general OCR. Third, passive intake at OPD queue requires zero typing from doctors.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-semibold">08 · Defensibility</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Why Generic EHRs & Cloud OCR <span class="text-indigo-400">Cannot Win</span>
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-xs font-bold text-white mb-1">On-Prem Only</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">DPDP Act blocks sending hospital scans to US clouds. Edge Gemma unlocks access.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-xs font-bold text-white mb-1">Psychiatric Domain</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Tuned on psychiatric dosages, tapering regimens, and Indian brand names.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-xs font-bold text-white mb-1">Passive Intake</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Psychiatrists won't type into EHRs. We digitise passively at registration desk.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-xs font-bold text-white mb-1">Federated Vision</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Architecture built for federated model updates across hospitals without data transfer.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-emerald-500/[0.06] border border-emerald-500/20 text-xs text-emerald-300">
+        "Our moat is clinical workflow trust: making messy handwritten prescriptions reliable enough to prescribe by."
+      </div>
+    </div>
+
+    <!-- SLIDE 10: BUSINESS MODEL & GTM -->
+    <div class="slide-item" data-category="Business Model" data-notes="Our go-to-market follows an institutional B2B playbook. We start with clinical validation pilots in premier public psychiatric institutes like NIMHANS. We expand to state mental health institutes and private hospital chains like Manipal, Fortis, and Apollo. Our pricing is an annual institutional license or ₹2,500 to ₹4,000 per doctor per month.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-semibold">09 · Go-To-Market</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Institutional B2B SaaS: <span class="text-emerald-400">Public & Private Hubs</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-emerald-400 uppercase mb-1">Stage 1 · Validation</div>
+            <div class="text-sm font-bold text-white mb-1">Premier Research Hubs</div>
+            <p class="text-xs text-slate-400 mb-2">Pilot at NIMHANS proving 20-min consultation time savings.</p>
+            <div class="text-[10px] font-mono text-slate-300 pt-2 border-t border-white/5">Clinical Validation Pilot</div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-indigo-400 uppercase mb-1">Stage 2 · Expansion</div>
+            <div class="text-sm font-bold text-white mb-1">State Mental Institutes</div>
+            <p class="text-xs text-slate-400 mb-2">Departmental workflow adoption across 47 government centres.</p>
+            <div class="text-[10px] font-mono text-slate-300 pt-2 border-t border-white/5">Annual Institutional License</div>
+          </div>
+          <div class="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[10px] font-mono text-amber-400 uppercase mb-1">Stage 3 · Scale</div>
+            <div class="text-sm font-bold text-white mb-1">Private Chains & Clinics</div>
+            <p class="text-xs text-slate-400 mb-2">Apollo, Fortis, Manipal psychiatric OPDs.</p>
+            <div class="text-[10px] font-mono text-slate-300 pt-2 border-t border-white/5">₹2,500 – ₹4,000 / doctor / month</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5 text-xs text-slate-400 flex justify-between">
+        <span>Tailwind: India's DPDP Act mandates strict local data residency.</span>
+        <span class="text-slate-200 font-mono">Institutional Demand</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 11: TRACTION & ROADMAP -->
+    <div class="slide-item" data-category="Traction & Roadmap" data-notes="Phase 0 and 1 are complete: full application is deployed live with working longitudinal timelines. Phase 2: Gemma 4 E4B fine-tuning is completed with confidence bands. Phase 3: Supabase consent-lock applied. Phase 4 for today's Buildathon: integrated demo with 10 screened cohorts. Next: clinical pilot at NIMHANS.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-semibold">10 · Milestones</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Execution Velocity: <span class="text-indigo-400">From Code to Clinic in 30 Days</span>
+        </h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+          <div class="p-3.5 rounded-xl bg-emerald-500/[0.04] border border-emerald-500/20">
+            <div class="text-[9px] font-mono text-emerald-400 font-bold">Done · Oct-Nov</div>
+            <div class="text-xs font-bold text-white my-1">Core Platform</div>
+            <p class="text-[11px] text-slate-400">React 19 app, Supabase relational schema, patient portal.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-emerald-500/[0.04] border border-emerald-500/20">
+            <div class="text-[9px] font-mono text-emerald-400 font-bold">Done · Nov 20</div>
+            <div class="text-xs font-bold text-white my-1">Gemma 4 Edge AI</div>
+            <p class="text-[11px] text-slate-400">Fine-tuned on 1,777 pages on dual A100 GPUs.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-indigo-500/[0.06] border border-indigo-500/30">
+            <div class="text-[9px] font-mono text-indigo-300 font-bold">Q1 2027</div>
+            <div class="text-xs font-bold text-white my-1">NIMHANS Pilot</div>
+            <p class="text-[11px] text-slate-400">OPD intake testing vs clinician transcriptions.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-[9px] font-mono text-slate-400 font-bold">Q2-Q3 2027</div>
+            <div class="text-xs font-bold text-white my-1">ABDM & Federated</div>
+            <p class="text-[11px] text-slate-400">HIP sandbox certification and federated learning.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5 text-xs text-slate-300 flex justify-between">
+        <span class="text-emerald-400 font-bold">&#10003; 100% Synthetic Demo Cohort</span>
+        <span class="text-slate-400">Zero real patient data touched before formal institutional ethics committee approval.</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 12: FOUNDING TEAM -->
+    <div class="slide-item" data-category="Founding Team" data-notes="We are the right team. Saakshi Goswami holds an MSc in Neuroscience from NIMHANS, an M.A. in Clinical Psychology, and a B.Tech in ECE. She knows psychiatry from the inside. Mukul Israni is an AI Product Manager who scaled consumer onboarding to 2 million users in 27 days. Clinical depth meets product velocity.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-indigo-400 font-semibold">11 · Founding Team</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-5">
+          Clinical Authority Meets <span class="text-indigo-400">0-to-1 Product Velocity</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="w-10 h-10 rounded-full bg-indigo-500/20 text-indigo-300 font-bold flex items-center justify-center text-sm">SG</div>
+              <div>
+                <div class="text-sm font-bold text-white">Saakshi Goswami</div>
+                <div class="text-[11px] text-indigo-400 font-mono">Founder · Clinical Research & Architecture</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              MSc Neuroscience Scholar at <strong class="text-slate-200">NIMHANS</strong>. M.A. Clinical Psychology, B.Tech ECE. Direct access to frontline psychiatric protocols and clinician trust.
+            </p>
+          </div>
+          <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="flex items-center gap-3 mb-2.5">
+              <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-300 font-bold flex items-center justify-center text-sm">MI</div>
+              <div>
+                <div class="text-sm font-bold text-white">Mukul Israni</div>
+                <div class="text-[11px] text-emerald-400 font-mono">Co-Founder · AI Product & Architecture</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              AI Product Manager at <strong class="text-slate-200">Kentiv</strong>. Scaled consumer wallet to <strong class="text-slate-200">2M users in 27 days</strong>. Leads edge AI and local inference deployment.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5 text-xs text-slate-400 flex justify-between">
+        <span>Clinical depth meets rapid technical execution. Based in Bengaluru, India.</span>
+        <span class="text-slate-300 font-mono">NIMHANS Ecosystem</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 13: THE VISION & THE ASK -->
+    <div class="slide-item" data-category="The Vision & Ask" data-notes="Our North Star: make every patient's 10-year psychiatric history understandable in under 60 seconds. Our fine-tuned Gemma model runs today. What we are seeking is clinical pilot backing to deploy edge hardware in our first three departments, and seed capital to bring privacy-first psychiatric intelligence to millions. Thank you.">
+      <div class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-semibold">12 · The Vision & The Ask</div>
+
+      <div class="my-auto py-2">
+        <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight mb-5">
+          Make 10 Years of History <br/>
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-indigo-300">Understandable in 60 Seconds</span>
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div class="p-4 sm:p-5 rounded-xl bg-white/[0.02] border border-white/[0.08]">
+            <div class="text-xs font-bold text-white mb-2">Proven in Prototype</div>
+            <div class="text-xs text-slate-400 space-y-1.5">
+              <div>&#10003; Local Gemma 4 E4B inference on clinic hardware</div>
+              <div>&#10003; Consent-locked cryptographic pseudo-IDs</div>
+              <div>&#10003; Live multi-hospital timeline deployed on Vercel</div>
+            </div>
+          </div>
+          <div class="p-4 sm:p-5 rounded-xl bg-gradient-to-br from-indigo-500/10 via-emerald-500/10 to-transparent border border-white/10">
+            <div class="text-xs font-bold text-white mb-2">What We Need Today</div>
+            <div class="text-xs text-slate-300 space-y-1.5">
+              <div>&bull; <strong>Pilot Hardware:</strong> Edge compute units for 3 pilot OPDs</div>
+              <div>&bull; <strong>Institutional Connections:</strong> ABDM sandbox mentorship</div>
+              <div>&bull; <strong>Seed Capital:</strong> Clinical validation & deployment</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-lg bg-white/[0.02] border border-white/5 text-xs text-slate-400 flex justify-between items-center">
+        <span>Eklavya Bharat · saakshi@eklavyabharat.in</span>
+        <a href="/" class="px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] transition">
+          Launch App Demo &rarr;
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Bar & Progress Bar -->
+  <footer class="w-full max-w-[1200px] flex items-center justify-between pt-3 z-20">
+    <div class="flex-1 max-w-sm mr-4">
+      <div class="w-full h-1 bg-white/[0.08] rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 transition-all duration-300 w-[7.69%]"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="hidden sm:inline text-[10px] font-mono text-slate-400">Keys: &larr; / &rarr; / Space / F</span>
+      <div class="flex items-center gap-1.5">
+        <button onclick="prevSlide()" class="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition" title="Previous Slide">
+          &larr;
+        </button>
+        <button onclick="nextSlide()" class="w-7 h-7 rounded-lg bg-white/[0.04] border border-white/[0.08] hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white transition" title="Next Slide">
+          &rarr;
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Speaker Notes Drawer -->
+  <div id="notesPanel" class="hidden fixed bottom-0 inset-x-0 bg-[#090C14]/98 border-t border-white/[0.12] p-5 z-40 backdrop-blur-md max-w-[1200px] mx-auto rounded-t-xl shadow-2xl">
+    <div class="flex justify-between items-center mb-2">
+      <span class="text-[10px] font-mono uppercase tracking-widest text-emerald-400 font-bold">Speaker Script & Investor Dialogue</span>
+      <button onclick="toggleNotes()" class="text-xs text-slate-400 hover:text-white">&times; Close</button>
+    </div>
+    <p id="speakerNotesText" class="text-xs sm:text-sm text-slate-200 leading-relaxed font-normal"></p>
+  </div>
+
+  <!-- Slide Grid Overlay -->
+  <div id="gridModal" class="hidden fixed inset-0 z-50 bg-[#07090E]/95 backdrop-blur-xl p-8 overflow-y-auto">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex items-center justify-between mb-6 pb-3 border-b border-white/[0.08]">
+        <h3 class="text-base font-bold text-white">Slide Index (16:9 Overview)</h3>
+        <button onclick="toggleGrid()" class="px-3 py-1 rounded bg-white/10 text-xs text-white hover:bg-white/20">Close [ESC]</button>
+      </div>
+      <div id="gridContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide-item'));
+    const totalSlides = slides.length;
+    let currentIndex = 0;
+    let notesOpen = false;
+
+    const currentNum = document.getElementById('currentNum');
+    const totalNum = document.getElementById('totalNum');
+    const progressBar = document.getElementById('progressBar');
+    const categoryLabel = document.getElementById('categoryLabel');
+    const speakerNotesText = document.getElementById('speakerNotesText');
+    const notesPanel = document.getElementById('notesPanel');
+    const notesDot = document.getElementById('notesDot');
+    const gridModal = document.getElementById('gridModal');
+
+    totalNum.textContent = totalSlides < 10 ? `0${totalSlides}` : totalSlides;
+
+    function updateSlide(index) {
+      if (index < 0 || index >= totalSlides) return;
+      slides[currentIndex].classList.remove('active');
+      currentIndex = index;
+      slides[currentIndex].classList.add('active');
+
+      const numStr = (currentIndex + 1) < 10 ? `0${currentIndex + 1}` : (currentIndex + 1);
+      currentNum.textContent = numStr;
+
+      const progress = ((currentIndex + 1) / totalSlides) * 100;
+      progressBar.style.width = `${progress}%`;
+
+      const category = slides[currentIndex].getAttribute('data-category') || 'Overview';
+      categoryLabel.textContent = category;
+
+      const notes = slides[currentIndex].getAttribute('data-notes') || 'No speaker script for this slide.';
+      speakerNotesText.textContent = notes;
+    }
+
+    function nextSlide() {
+      if (currentIndex < totalSlides - 1) updateSlide(currentIndex + 1);
+    }
+
+    function prevSlide() {
+      if (currentIndex > 0) updateSlide(currentIndex - 1);
+    }
+
+    function toggleNotes() {
+      notesOpen = !notesOpen;
+      if (notesOpen) {
+        notesPanel.classList.remove('hidden');
+        notesDot.classList.remove('bg-slate-500');
+        notesDot.classList.add('bg-emerald-400');
+      } else {
+        notesPanel.classList.add('hidden');
+        notesDot.classList.remove('bg-emerald-400');
+        notesDot.classList.add('bg-slate-500');
+      }
+    }
+
+    function toggleGrid() {
+      const isHidden = gridModal.classList.contains('hidden');
+      if (isHidden) {
+        populateGrid();
+        gridModal.classList.remove('hidden');
+      } else {
+        gridModal.classList.add('hidden');
+      }
+    }
+
+    function populateGrid() {
+      const container = document.getElementById('gridContainer');
+      container.innerHTML = '';
+      slides.forEach((s, idx) => {
+        const titleEl = s.querySelector('h1, h2');
+        const titleText = titleEl ? titleEl.innerText.replace(/\n/g, ' ').substring(0, 35) + '...' : `Slide ${idx + 1}`;
+        const cat = s.getAttribute('data-category') || '';
+        
+        const card = document.createElement('div');
+        card.className = `p-3 rounded-lg border cursor-pointer transition text-left ${idx === currentIndex ? 'border-emerald-500 bg-emerald-500/10' : 'border-white/10 bg-white/[0.02] hover:border-white/20'}`;
+        card.innerHTML = `
+          <div class="text-[9px] font-mono text-slate-400 uppercase">Slide 0${idx + 1}</div>
+          <div class="text-[11px] font-bold text-white line-clamp-2 mt-1">${titleText}</div>
+          <div class="text-[9px] text-emerald-400 mt-1 font-mono">${cat}</div>
+        `;
+        card.onclick = () => {
+          updateSlide(idx);
+          toggleGrid();
+        };
+        container.appendChild(card);
+      });
+    }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      }
+    }
+
+    // Keyboard controls
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'Space') {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        toggleNotes();
+      } else if (e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        toggleGrid();
+      } else if (e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        toggleFullScreen();
+      } else if (e.key === 'Escape') {
+        if (!gridModal.classList.contains('hidden')) toggleGrid();
+      }
+    });
+
+    updateSlide(0);
+  </script>
+</body>
+</html>

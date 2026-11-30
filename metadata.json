@@ -1,0 +1,7 @@
+
+{
+  "name": "Eklavya Bharat",
+  "description": "A production-grade mental health history management and intelligence platform for psychiatrists to track longitudinal patient data with AI-assisted clinical insights.",
+  "requestFramePermissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

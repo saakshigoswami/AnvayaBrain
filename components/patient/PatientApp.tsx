@@ -1,0 +1,145 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { House, Pill, Route, FolderOpen, MapPin, LogOut, LifeBuoy, X, Phone, Globe2 } from 'lucide-react';
+import type { Patient, ScannedPrescription } from '../../types';
+import { LANGUAGES, useI18n } from '../../lib/i18n';
+import { buildVisits } from '../../lib/story';
+import { currentMedicines, earlierMedicines } from '../../lib/patientView';
+import { NATIONAL_NUMBERS } from '../../services/careDirectory';
+import PatientHome from './PatientHome';
+import PatientMedicines from './PatientMedicines';
+import PatientJourneyView from './PatientJourneyView';
+import PatientRecords from './PatientRecords';
+import PatientCare from './PatientCare';
+import DailyLog from './DailyLog';
+import PageViewer from './PageViewer';
+
+const logo = new URL('../../assets/ArogyaManas_logo.png', import.meta.url).href;
+
+type Tab = 'home' | 'medicines' | 'journey' | 'records' | 'care' | 'dailyLog';
+
+const HelpSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
+  const { t } = useI18n();
+  const label = (n: string) => (n === '112' ? t('p.help.emergency') : n === '108' ? t('p.help.ambulance') : t('p.help.mental'));
+  return (
+    <div className="fixed inset-0 z-[110] bg-slate-900/70 backdrop-blur-sm flex items-end sm:items-center justify-center" onClick={onClose}>
+      <div className="bg-white w-full sm:max-w-md rounded-t-[2rem] sm:rounded-[2rem] p-6 pb-8" onClick={e => e.stopPropagation()} role="dialog" aria-modal="true" aria-label={t('p.help.title')}>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-2xl font-black text-slate-800">{t('p.help.title')}</h2>
+            <p className="text-lg text-slate-500 mt-1 leading-snug">{t('p.help.hint')}</p>
+          </div>
+          <button onClick={onClose} aria-label={t('p.help.close')} className="w-12 h-12 shrink-0 rounded-full bg-slate-100 flex items-center justify-center"><X className="w-6 h-6 text-slate-600" /></button>
+        </div>
+        <div className="mt-5 space-y-3">
+          {NATIONAL_NUMBERS.map(n => (
+            <a key={n.number} href={`tel:${n.number}`} className="flex items-center justify-between gap-3 rounded-2xl bg-rose-50 border-2 border-rose-100 px-5 py-4 hover:bg-rose-100 transition">
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-rose-700 leading-snug">{label(n.number)}</span>
+                <span className="block text-3xl font-black text-rose-600 tracking-wide">{n.number}</span>
+              </span>
+              <span className="shrink-0 h-12 px-5 rounded-2xl bg-rose-600 text-white text-lg font-black flex items-center gap-2"><Phone className="w-5 h-5" />{t('p.help.call')}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const PatientApp: React.FC<{ patient: Patient; onSignOut: () => void; onUpdate: (p: Patient) => void }> = ({ patient, onSignOut, onUpdate }) => {
+  const { t, lang, setLang } = useI18n();
+  const [tab, setTab] = useState<Tab>('home');
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [viewer, setViewer] = useState<{ docs: ScannedPrescription[]; index: number } | null>(null);
+
+  const visits = useMemo(() => buildVisits(patient), [patient]);
+  const current = useMemo(() => currentMedicines(patient), [patient]);
+  const earlier = useMemo(() => earlierMedicines(patient), [patient]);
+  const docs = patient.prescriptions ?? [];
+  const hospitalCount = new Set(visits.map(v => v.facility).filter(Boolean)).size;
+  const firstName = patient.name.split(' ')[0];
+
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [tab]);
+
+  const openPage = (doc: ScannedPrescription, from: ScannedPrescription[]) => {
+    const list = [...from].sort((a, b) => b.date.localeCompare(a.date));
+    setViewer({ docs: list, index: Math.max(list.findIndex(d => d.id === doc.id), 0) });
+  };
+
+  const items: { id: Tab; label: string; icon: React.ElementType }[] = [
+    { id: 'home', label: t('p.nav.home'), icon: House },
+    { id: 'dailyLog', label: t('p.nav.dailyLog'), icon: FolderOpen },
+    { id: 'medicines', label: t('p.nav.medicines'), icon: Pill },
+    { id: 'journey', label: t('p.nav.journey'), icon: Route },
+    { id: 'records', label: t('p.nav.records'), icon: MapPin },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-indigo-50/70 via-white to-emerald-50/60 text-slate-800 text-[17px]">
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
+        <div className="max-w-3xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src={logo} alt="" className="w-9 h-9 rounded-xl object-contain" />
+            <span className="font-black text-slate-800 truncate hidden sm:inline">{firstName}</span>
+          </div>
+          <div className="flex items-center gap-2 min-w-0">
+            <label className="relative flex items-center min-w-0">
+              <Globe2 className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+              <select value={lang} onChange={e => setLang(e.target.value as typeof lang)} aria-label={t('lang.label')} className="h-11 pl-9 pr-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 max-w-[7.5rem] sm:max-w-[8.5rem]">
+                {LANGUAGES.map(l => <option key={l.code} value={l.code}>{l.native}</option>)}
+              </select>
+            </label>
+            <button onClick={() => setHelpOpen(true)} className="h-11 px-3 sm:px-3.5 shrink-0 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-sm flex items-center gap-1.5 shadow-md shadow-rose-200"><LifeBuoy className="w-5 h-5" /><span className="hidden sm:inline">{t('p.help')}</span></button>
+            <button onClick={onSignOut} aria-label={t('p.signOut')} title={t('p.signOut')} className="h-11 w-11 shrink-0 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-500 hover:text-rose-600"><LogOut className="w-5 h-5" /></button>
+          </div>
+        </div>
+        {/* tabs on wider screens */}
+        <nav className="hidden md:block border-t border-slate-100">
+          <div className="max-w-3xl mx-auto px-4 flex gap-1">
+            {items.map(i => (
+              <button key={i.id} onClick={() => setTab(i.id)} className={`flex items-center gap-2 px-4 py-3 text-base font-bold border-b-4 transition ${tab === i.id ? 'border-indigo-500 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-700'}`}><i.icon className="w-5 h-5" />{i.label}</button>
+            ))}
+          </div>
+        </nav>
+      </header>
+
+      <main className="max-w-3xl mx-auto px-4 pt-6 pb-32 md:pb-16">
+        {tab === 'home' && (
+          <PatientHome
+            firstName={firstName}
+            planDate={current.date}
+            meds={current.meds}
+            lastVisit={visits[visits.length - 1]}
+            hospitalCount={hospitalCount}
+            pageCount={docs.length}
+            visitCount={visits.length}
+            go={setTab}
+            patient={patient}
+          />
+        )}
+        {tab === 'medicines' && <PatientMedicines planDate={current.date} meds={current.meds} earlier={earlier} />}
+        {tab === 'journey' && <PatientJourneyView visits={visits} openPage={openPage} />}
+        {tab === 'records' && <PatientRecords docs={docs} openPage={openPage} />}
+        {tab === 'care' && <PatientCare />}
+        {tab === 'dailyLog' && <DailyLog patient={patient} onUpdate={onUpdate} />}
+      </main>
+
+      {/* bottom bar on phones */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]">
+        <div className="grid grid-cols-6 px-1.5 pt-1.5 pb-1.5">
+          {items.map(i => (
+            <button key={i.id} onClick={() => setTab(i.id)} className={`flex flex-col items-center gap-0.5 py-1.5 rounded-2xl transition ${tab === i.id ? 'text-emerald-700' : 'text-slate-400'}`} aria-current={tab === i.id ? 'page' : undefined}>
+              <span className={`w-12 h-8 rounded-full flex items-center justify-center transition ${tab === i.id ? 'bg-emerald-100' : ''}`}><i.icon className="w-6 h-6" /></span>
+              <span className="text-[11px] font-bold leading-tight text-center max-w-[4.5rem] truncate">{i.label}</span>
+            </button>
+          ))}
+        </div>
+      </nav>
+
+      {helpOpen && <HelpSheet onClose={() => setHelpOpen(false)} />}
+      {viewer && <PageViewer docs={viewer.docs} index={viewer.index} onClose={() => setViewer(null)} onIndex={i => setViewer(v => (v ? { ...v, index: i } : v))} />}
+    </div>
+  );
+};
+
+export default PatientApp;
