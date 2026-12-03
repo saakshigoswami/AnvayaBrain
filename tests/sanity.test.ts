@@ -26,6 +26,7 @@ import {
 } from "../lib/story.ts";
 
 import { MOCK_PATIENTS } from "../constants.ts";
+import { nextReferralStatus } from "../api/_lib/researchReferral.ts";
 import type { MedicationRecord, ClinicalJourneyRecord, Patient } from "../types.ts";
 
 // Dummy localization function for TRRIP testing
@@ -325,7 +326,7 @@ test("13. Compliance Check: Zero forbidden government claims in code", () => {
   const filesToCheck = [
     "components/LandingPage.tsx",
     "locales/en.ts",
-    "public/pitch-deck.html"
+    "docs/pitch-deck.html"
   ];
 
   for (const relPath of filesToCheck) {
@@ -350,4 +351,30 @@ test("13. Compliance Check: Zero forbidden government claims in code", () => {
       `File ${relPath} must not claim a live ABDM sandbox`
     );
   }
+});
+
+// -------------------------------------------------------------
+// 8. Research Referral Status Transitions
+// -------------------------------------------------------------
+test("14. nextReferralStatus allows only valid transitions and rejects disallowed ones", () => {
+  // Allowed transitions
+  assert.equal(nextReferralStatus("referred", "seen"), "seen");
+  assert.equal(nextReferralStatus("referred", "consent"), "consented");
+  assert.equal(nextReferralStatus("seen", "consent"), "consented");
+  assert.equal(nextReferralStatus("referred", "decline"), "declined");
+  assert.equal(nextReferralStatus("seen", "decline"), "declined");
+  assert.equal(nextReferralStatus("consented", "withdraw"), "withdrawn");
+
+  // Disallowed transitions
+  assert.equal(nextReferralStatus("seen", "seen"), null);
+  assert.equal(nextReferralStatus("referred", "withdraw"), null);
+  assert.equal(nextReferralStatus("seen", "withdraw"), null);
+  assert.equal(nextReferralStatus("consented", "consent"), null);
+  assert.equal(nextReferralStatus("consented", "decline"), null);
+  assert.equal(nextReferralStatus("consented", "seen"), null);
+  assert.equal(nextReferralStatus("declined", "consent"), null);
+  assert.equal(nextReferralStatus("declined", "withdraw"), null);
+  assert.equal(nextReferralStatus("withdrawn", "consent"), null);
+  assert.equal(nextReferralStatus("cancelled", "seen"), null);
+  assert.equal(nextReferralStatus("cancelled", "consent"), null);
 });

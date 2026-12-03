@@ -15,7 +15,7 @@ function localApi(env: Record<string, string>): Plugin {
       }
       server.middlewares.use('/api', async (req: any, res: any, next: any) => {
         const name = String(req.url || '').split('?')[0].replace(/^\//, '').replace(/\/$/, '');
-        if (!['gemini', 'gemma', 'places', 'patient'].includes(name)) return next();
+        if (!['gemini', 'gemma', 'places', 'patient', 'patient-assessment', 'research-consent'].includes(name)) return next();
         req.socket?.setTimeout?.(0);
         res.setTimeout?.(0);
         try {

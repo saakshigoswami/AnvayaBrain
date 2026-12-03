@@ -41,7 +41,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const idList = (ids: string[]) => `in.(${ids.map(i => encodeURIComponent(i)).join(',')})`;
 
   try {
-    // IDs are stored as written ("B1-P020" for the seeded patients, "p1" for older ones). Patients type them in any case,
+    // IDs are stored as written ("EB-P034" for the demo patients). Patients type them in any case,
     // so try the text as typed, then upper case, then lower case.
     let patient: any;
     for (const candidate of Array.from(new Set([typedId, typedId.toUpperCase(), typedId.toLowerCase()]))) {
@@ -66,7 +66,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       ? await get(`prescribed_medications?encounter_id=${idList(encounters.map(e => e.id))}&select=encounter_id,medicine_name,dosage,frequency,duration_days,duration_text,instructions`)
       : [];
 
-    res.status(200).json({ patient, encounters, medications, journey, prescriptions });
+    // Tests the doctor has sent to this patient's app and that are still open. Older databases without the table: none.
+    const [test_requests, research_referrals] = await Promise.all([
+      get(`test_requests?patient_id=eq.${pid}&completed_at=is.null&select=id,scale,requested_by,due_date,requested_at&order=requested_at.desc`).catch(() => []),
+      get(`research_referrals?patient_id=eq.${pid}&status=neq.cancelled&select=id,study_id,study_title,note,status,referred_at,seen_at,responded_at&order=referred_at.desc`).catch(() => []),
+    ]);
+
+    res.status(200).json({ patient, encounters, medications, journey, prescriptions, test_requests, research_referrals });
   } catch {
     res.status(502).json({ error: 'patient_data_unavailable' });
   }

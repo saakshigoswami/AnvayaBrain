@@ -1,4 +1,4 @@
-import type { Patient, MedicationRecord, EncounterSummary } from '../types';
+import type { Patient, MedicationRecord, EncounterSummary, ResearchReferralStatus } from '../types';
 
 /** What /api/patient returns: the patient's own rows, nothing else. */
 export interface RawPatientBundle {
@@ -7,6 +7,8 @@ export interface RawPatientBundle {
   medications: { encounter_id: string; medicine_name: string; dosage: string; frequency: string; duration_days: number | null; duration_text: string | null; instructions: string | null }[];
   journey: { facility_name: string; facility_uhid: string | null; clinician_name: string | null; start_date: string; end_date: string | null }[];
   prescriptions: { id: string; image_storage_url: string; hospital_name: string | null; doctor_name: string | null; scanned_at: string; notes: string | null }[];
+  test_requests?: { id: string; scale: 'PHQ-9' | 'GAD-7'; requested_by: string | null; due_date: string | null; requested_at: string }[];
+  research_referrals?: { id: string; study_id: string; study_title: string; note: string | null; status: ResearchReferralStatus; referred_at: string; seen_at: string | null; responded_at: string | null }[];
 }
 
 export type LoginResult =
@@ -57,6 +59,19 @@ export function bundleToPatient(raw: RawPatientBundle): Patient {
       facilityUhid: j.facility_uhid ?? undefined,
       clinician: j.clinician_name ?? '',
       reasonForVisit: '',
+    })),
+    testRequests: (raw.test_requests ?? []).map(r => ({
+      id: r.id, scale: r.scale, requestedBy: r.requested_by ?? undefined, dueDate: r.due_date ?? undefined, requestedAt: r.requested_at,
+    })),
+    researchReferrals: (raw.research_referrals ?? []).map(r => ({
+      id: r.id,
+      studyId: r.study_id,
+      studyTitle: r.study_title,
+      note: r.note ?? undefined,
+      status: r.status,
+      referredAt: r.referred_at,
+      seenAt: r.seen_at ?? undefined,
+      respondedAt: r.responded_at ?? undefined,
     })),
     prescriptions: raw.prescriptions.map(r => ({
       id: r.id,

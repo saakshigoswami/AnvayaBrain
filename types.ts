@@ -6,6 +6,27 @@ export interface AbhaInfo {
   linkedAt?: string;     // ISO date when linked
 }
 
+export interface TestRequest {
+  id: string;
+  scale: 'PHQ-9' | 'GAD-7';
+  requestedBy?: string;
+  dueDate?: string;
+  requestedAt: string;
+}
+
+export type ResearchReferralStatus = 'referred' | 'seen' | 'consented' | 'declined' | 'withdrawn' | 'cancelled';
+
+export interface ResearchReferral {
+  id: string;
+  studyId: string;
+  studyTitle: string;
+  note?: string;
+  status: ResearchReferralStatus;
+  referredAt: string;
+  seenAt?: string;
+  respondedAt?: string;
+}
+
 export interface Patient {
   id: string;
   name: string;
@@ -38,6 +59,10 @@ export interface Patient {
   // Patient-facing logs
   medicationLogs?: MedicationLog[];
   moodEntries?: MoodEntry[];
+  /** Tests the doctor has sent to the patient app and that are not yet completed. */
+  testRequests?: TestRequest[];
+  /** Research study referrals sent to the patient app (excluding cancelled). */
+  researchReferrals?: ResearchReferral[];
 }
 
 export interface MedicationLog {
@@ -234,7 +259,8 @@ export interface AIInsight {
   trendAnalysis: string;
   clinicalFlags: string[];
   keyChanges: string[];
-  confidence: number;
+  /** No longer produced: the model's own confidence was not a measured value. */
+  confidence?: number;
 }
 
 export interface CollaboratorCase {

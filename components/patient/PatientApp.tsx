@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { House, Pill, Route, FolderOpen, MapPin, LogOut, LifeBuoy, X, Phone, Globe2 } from 'lucide-react';
+import { House, Pill, Route, FolderOpen, MapPin, LogOut, LifeBuoy, X, Phone, Globe2, ClipboardCheck, FlaskConical } from 'lucide-react';
 import type { Patient, ScannedPrescription } from '../../types';
 import { LANGUAGES, useI18n } from '../../lib/i18n';
 import { buildVisits } from '../../lib/story';
@@ -11,11 +11,13 @@ import PatientJourneyView from './PatientJourneyView';
 import PatientRecords from './PatientRecords';
 import PatientCare from './PatientCare';
 import DailyLog from './DailyLog';
+import CheckIn from './CheckIn';
+import ResearchReferrals from './ResearchReferrals';
 import PageViewer from './PageViewer';
 
 const logo = new URL('../../assets/ArogyaManas_logo.png', import.meta.url).href;
 
-type Tab = 'home' | 'medicines' | 'journey' | 'records' | 'care' | 'dailyLog';
+type Tab = 'home' | 'medicines' | 'journey' | 'records' | 'care' | 'dailyLog' | 'checkin' | 'research';
 
 const HelpSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   const { t } = useI18n();
@@ -66,18 +68,22 @@ const PatientApp: React.FC<{ patient: Patient; onSignOut: () => void; onUpdate: 
     setViewer({ docs: list, index: Math.max(list.findIndex(d => d.id === doc.id), 0) });
   };
 
-  const items: { id: Tab; label: string; icon: React.ElementType }[] = [
+  const unreadReferrals = (patient.researchReferrals ?? []).filter(r => r.status === 'referred').length;
+
+  const items: { id: Tab; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: 'home', label: t('p.nav.home'), icon: House },
+    { id: 'checkin', label: t('p.nav.checkin' as any), icon: ClipboardCheck },
     { id: 'dailyLog', label: t('p.nav.dailyLog'), icon: FolderOpen },
     { id: 'medicines', label: t('p.nav.medicines'), icon: Pill },
     { id: 'journey', label: t('p.nav.journey'), icon: Route },
     { id: 'records', label: t('p.nav.records'), icon: MapPin },
+    { id: 'research', label: t('p.nav.research' as any), icon: FlaskConical, badge: unreadReferrals },
   ];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-indigo-50/70 via-white to-emerald-50/60 text-slate-800 text-[17px]">
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
-        <div className="max-w-3xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
+        <div className="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <img src={logo} alt="" className="w-9 h-9 rounded-xl object-contain" />
             <span className="font-black text-slate-800 truncate hidden sm:inline">{firstName}</span>
@@ -95,15 +101,18 @@ const PatientApp: React.FC<{ patient: Patient; onSignOut: () => void; onUpdate: 
         </div>
         {/* tabs on wider screens */}
         <nav className="hidden md:block border-t border-slate-100">
-          <div className="max-w-3xl mx-auto px-4 flex gap-1">
+          <div className="max-w-6xl mx-auto px-4 flex gap-1">
             {items.map(i => (
-              <button key={i.id} onClick={() => setTab(i.id)} className={`flex items-center gap-2 px-4 py-3 text-base font-bold border-b-4 transition ${tab === i.id ? 'border-indigo-500 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-700'}`}><i.icon className="w-5 h-5" />{i.label}</button>
+              <button key={i.id} onClick={() => setTab(i.id)} className={`flex items-center gap-2 px-4 py-3 text-base font-bold whitespace-nowrap border-b-4 transition ${tab === i.id ? 'border-indigo-500 text-indigo-700' : 'border-transparent text-slate-500 hover:text-slate-700'}`}>
+                <i.icon className="w-5 h-5" />{i.label}
+                {i.badge ? <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black tabular-nums">{i.badge}</span> : null}
+              </button>
             ))}
           </div>
         </nav>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 pt-6 pb-32 md:pb-16">
+      <main className="max-w-6xl mx-auto px-4 pt-6 pb-32 md:pb-16">
         {tab === 'home' && (
           <PatientHome
             firstName={firstName}
@@ -117,20 +126,25 @@ const PatientApp: React.FC<{ patient: Patient; onSignOut: () => void; onUpdate: 
             patient={patient}
           />
         )}
-        {tab === 'medicines' && <PatientMedicines planDate={current.date} meds={current.meds} earlier={earlier} />}
-        {tab === 'journey' && <PatientJourneyView visits={visits} openPage={openPage} />}
+        {tab === 'medicines' && <div className="max-w-4xl mx-auto"><PatientMedicines planDate={current.date} meds={current.meds} earlier={earlier} /></div>}
+        {tab === 'journey' && <div className="max-w-4xl mx-auto"><PatientJourneyView visits={visits} openPage={openPage} /></div>}
         {tab === 'records' && <PatientRecords docs={docs} openPage={openPage} />}
-        {tab === 'care' && <PatientCare />}
-        {tab === 'dailyLog' && <DailyLog patient={patient} onUpdate={onUpdate} />}
+        {tab === 'care' && <div className="max-w-4xl mx-auto"><PatientCare /></div>}
+        {tab === 'dailyLog' && <div className="max-w-4xl mx-auto"><DailyLog patient={patient} onUpdate={onUpdate} /></div>}
+        {tab === 'checkin' && <div className="max-w-4xl mx-auto"><CheckIn patient={patient} onRequestDone={id => onUpdate({ ...patient, testRequests: (patient.testRequests ?? []).filter(r => r.id !== id) })} /></div>}
+        {tab === 'research' && <ResearchReferrals patient={patient} onUpdate={onUpdate} />}
       </main>
 
       {/* bottom bar on phones */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-6 px-1.5 pt-1.5 pb-1.5">
+        <div className="grid grid-cols-7 px-1 pt-1.5 pb-1.5">
           {items.map(i => (
             <button key={i.id} onClick={() => setTab(i.id)} className={`flex flex-col items-center gap-0.5 py-1.5 rounded-2xl transition ${tab === i.id ? 'text-emerald-700' : 'text-slate-400'}`} aria-current={tab === i.id ? 'page' : undefined}>
-              <span className={`w-12 h-8 rounded-full flex items-center justify-center transition ${tab === i.id ? 'bg-emerald-100' : ''}`}><i.icon className="w-6 h-6" /></span>
-              <span className="text-[11px] font-bold leading-tight text-center max-w-[4.5rem] truncate">{i.label}</span>
+              <span className={`relative w-10 h-8 rounded-full flex items-center justify-center transition ${tab === i.id ? 'bg-emerald-100' : ''}`}>
+                <i.icon className="w-5 h-5" />
+                {i.badge ? <span className="absolute -top-0.5 -right-0.5 min-w-[1.1rem] h-[1.1rem] px-1 rounded-full bg-amber-500 text-white text-[10px] font-black flex items-center justify-center">{i.badge}</span> : null}
+              </span>
+              <span className="text-[10px] font-bold leading-tight text-center max-w-[4rem] truncate">{i.label}</span>
             </button>
           ))}
         </div>
