@@ -2,7 +2,8 @@
 
 > **Document Status**: Master Implementation Roadmap  
 > **Target Pilot Site**: National Institute of Mental Health and Neurosciences (NIMHANS), Bengaluru  
-> **Current Time**: Friday 20 November 2026, 17:55 IST  
+> **Immediate Hard Milestone**: Startup Buildathon India 2026 (Google DeepMind × Google Cloud) — **Saturday 21 November 2026, 09:00 IST**  
+> **Current Time**: Friday 20 November 2026, 17:55 IST (~15 hours to Buildathon deadline)  
 > **Key References**: [`MASTER_PLAN.md`](../MASTER_PLAN.md), [`ARCHITECTURE.md`](ARCHITECTURE.md), [`docs/PITCH_DECK.md`](PITCH_DECK.md)
 
 ---
@@ -14,8 +15,8 @@ flowchart LR
     P0["Phase 0: Foundation (Done)"] --> P1["Phase 1: Story Engine (Done)"]
     P1 --> P2["Phase 2: Proprietary Model (Mostly Done)"]
     P2 --> P3["Phase 3: Privacy by Design (In Progress)"]
-    P3 --> P4["Phase 4: Demo Integration (Current Sprint)"]
-    P4 --> P5["Phase 5: Hardening and Security"]
+    P3 --> P4["Phase 4: Buildathon Integration (Current Sprint)"]
+    P4 --> P5["Phase 5: Hardening and Security (Post-Buildathon)"]
     P5 --> P6["Phase 6: NIMHANS Pilot (Q1 2027)"]
     P6 --> P7["Phase 7: Federated Scale (Q2-Q3 2027)"]
 ```
@@ -23,19 +24,20 @@ flowchart LR
 | Phase | Milestone Name | Status | Timeline | Target Outcome |
 |---|---|---|---|---|
 | **0** | **Foundation** | **Done** | Oct 2026 | Working React 19 SPA, Supabase schema, serverless API keys, Vercel deployment. |
-| **1** | **Longitudinal Story & Patient App** | **Done** | Nov 2026 | Board-game timeline, TRRIP criteria tracker, 10 Indic languages, patient PHR companion. |
+| **1** | **Longitudinal Story & Patient App** | **Done** | Early Nov 2026 | Board-game timeline, TRRIP criteria tracker, 10 Indic languages, patient PHR companion. |
 | **2** | **Synthetic Data & Proprietary Model** | **Mostly Done** | Mid Nov 2026 | 1,777-page Rx Synth dataset, fine-tuned Gemma 4 E4B on dual A100s, token confidence gating. |
 | **3** | **Privacy by Design & Consent Lock** | **In Progress** | Nov 2026 | On-device YOLO blackout, cryptographic pseudo-ID vault in Supabase (`patient_pseudonyms`). |
-| **4** | **Demo Integration** | **ACTIVE** | **Now** | Gemma edge server (`gemma_server.py`), Phone Booth intake screen, de-identified story. |
-| **5** | **Hardening & Security** | **Not started** | Dec 2026 | Doctor authentication, Phone OTP, "unclear" token retrain, replace YOLO with Apache-licensed model. |
+| **4** | **Buildathon Demo Integration** | **ACTIVE (Due Nov 21 09:00)** | **Now** | Gemma edge server (`gemma_server.py`), Phone Booth intake screen, de-identified story. |
+| **5** | **Post-Buildathon Hardening** | **Not started** | Dec 2026 | Doctor authentication, Phone OTP, "unclear" token retrain, replace YOLO with Apache-licensed model. |
 | **6** | **Clinical Validation & NIMHANS Pilot** | **Not started** | Q1 2027 | Institutional ethics committee clearance, OPD intake deployment, clinician accuracy benchmark. |
 | **7** | **Federated Learning & National Scale** | **Not started** | Q2–Q3 2027 | Google Cloud federated weight coordinator, ABDM Sandbox HIP registration, 47 state centres. |
 
 ---
 
-## 2. Phase 4: Demo Integration Plan (Current Active Sprint)
+## 2. Phase 4: Buildathon Integration Plan (Current Active Sprint)
 
-**Goal**: Deliver a seamless, demonstrable end-to-end loop.
+**Deadline**: Saturday 21 November 2026, 09:00 IST (~15 hours remaining)  
+**Goal**: Deliver a seamless, demonstrable end-to-end loop for the Google DeepMind × Google Cloud Buildathon jury.
 
 ### 2.1 The 5-Step Live Demo Scenario (Priya Menon Cohort)
 1. **Intake & Consent**: Registration staff inputs patient demographics and collects dual consent (Care vs Research) in the **Phone Booth** interface.
@@ -56,15 +58,15 @@ flowchart LR
 | **4.6** | **De-Identified Gemini Story** | Strip names/dates from Gemini payload; use relative day offsets ($T+N$) and age bands; unlock name only from consent vault. | Claude / Antigravity | **In Progress** |
 | **4.7** | **Gemma 4 Base Download** | Download `google/gemma-4-E4B-it` (~16 GB) to Mac test workstation. | Founder | **In Progress** |
 | **4.8** | **V2 Results & Confidence Bands** | Retrieve `v2_summary.txt` and `confidence_bands.json` from college server (`~/eklavya-train`). | Founder | **Pending** |
-| **4.9** | **Pitch Materials & PPTX** | Dark-themed 16:9 interactive web deck (`public/pitch-deck.html`) and PowerPoint deck (`Eklavya_Bharat_Pitch_Deck.pptx`). | Antigravity | **Done** |
+| **4.9** | **Pitch Materials & PPTX** | Dark-themed 16:9 interactive web deck (`docs/pitch-deck.html`, not publicly served) and PowerPoint deck (`Eklavya_Bharat_Pitch_Deck.pptx`). | Antigravity | **Done** |
 | **4.10**| **Clinical Dosage Screening** | Verify maximum dosages on Priya Menon and demo patient cohorts. | Founder | **In Progress** |
 
 ---
 
-## 3. Phase 5: Hardening & Security
+## 3. Phase 5: Hardening & Security (Post-Buildathon)
 
 **Target Window**: December 2026  
-**Focus**: Transforming the prototype into a hardened, production-grade clinical software stack.
+**Focus**: Transforming the Buildathon prototype into a hardened, production-grade clinical software stack.
 
 ### 3.1 Security & Access Control
 - **Doctor Authentication & RBAC**: Implement Supabase Auth (or hospital SSO) with role-based access control (Admin, Receptionist, Resident Psychiatrist, Senior Consultant).

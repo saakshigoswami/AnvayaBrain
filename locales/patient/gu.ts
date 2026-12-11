@@ -9,7 +9,7 @@ export const guPatient: Partial<Record<PatientKey, string>> = {
   'p.login.title': 'સ્વાગત છે',
   'p.login.sub': 'તમારી દવાઓ, રેકોર્ડ અને સારવારની સફર જોવા માટે સાઇન ઇન કરો.',
   'p.login.id': 'દર્દી ID',
-  'p.login.idHint': 'આ ID તમારી હોસ્પિટલે આપેલું છે. ઉદાહરણ: B1-P020',
+  'p.login.idHint': 'આ ID તમારી હોસ્પિટલે આપેલું છે. ઉદાહરણ: EB-P034',
   'p.login.dob': 'જન્મ તારીખ (આ જ તમારો પાસવર્ડ છે)',
   'p.login.day': 'દિવસ',
   'p.login.month': 'મહિનો',

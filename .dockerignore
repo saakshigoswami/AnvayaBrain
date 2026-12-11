@@ -1,0 +1,13 @@
+node_modules
+dist
+dist-server
+.git
+.env
+.env.*
+!.env.example
+data
+**/*.onnx
+**/*.safetensors
+docs/Eklavya_Bharat_Pitch_Deck.pptx
+docs/pitch-deck.html
+scratch_test_bundle.mjs

@@ -32,7 +32,8 @@ AI-assisted clinical intelligence for Indian psychiatrists. Digitises handwritte
 - `frontend-design`: new screens and the patient app only. For the doctor app the "match existing style" rule above wins (it asks for a different look).
 - `web-design-guidelines`: audit UI changes (accessibility, focus, forms, touch, i18n). Local pinned rules; never re-add a download step.
 - `supabase` and `supabase-postgres-best-practices`: read before changing tables, RLS or migrations. Changes to the live project still need approval.
-- `webapp-testing`: needs Python Playwright, not installed yet (see `.claude/skills/SOURCES.md`).
+- `webapp-testing`: drive the running app with Playwright and take screenshots. Python Playwright is preinstalled in Claude's cloud workspace, not on the founder's laptop (see `.claude/skills/SOURCES.md`).
+- `react-best-practices`: React performance (bundle size, re-renders, rendering). Skip its Next.js `server-` rules; this is a Vite SPA.
 - Adding a skill: read all of it first, prefer Anthropic/Vercel/Supabase, reject anything that fetches and runs remote code or instructions, record it in `SOURCES.md`.
 
 ## Roadmap

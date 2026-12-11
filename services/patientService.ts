@@ -1,4 +1,4 @@
-import type { Patient, ClinicalEncounter, PrescribedMedication, Assessment, BiomarkerSet, ClinicalJourneyRecord, ScannedPrescription } from '../types';
+import type { Patient, ClinicalEncounter, EncounterSummary, PrescribedMedication, Assessment, BiomarkerSet, ClinicalJourneyRecord, ScannedPrescription } from '../types';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { MOCK_PATIENTS } from '../constants';
 
@@ -405,16 +405,221 @@ export async function insertPatient(patient: Patient): Promise<boolean> {
     return false;
   }
 
-  // Encounters: delete existing and re-insert current (or we could upsert by a stable encounter id)
-  const { data: existingEncounters } = await supabase
+  // insertPatient is for NEW patients only (adding a patient, seeding an empty database). It never deletes:
+  // if the ID already has rows, they are left alone and nothing below is duplicated.
+  const { count: existingRows } = await supabase
     .from('clinical_encounters')
-    .select('id')
+    .select('id', { count: 'exact', head: true })
     .eq('patient_id', patient.id);
-  if (existingEncounters?.length) {
-    await supabase.from('prescribed_medications').delete().in('encounter_id', existingEncounters.map((e) => e.id));
-    await supabase.from('clinical_encounters').delete().eq('patient_id', patient.id);
+  if ((existingRows ?? 0) > 0) {
+    console.warn('[patientService] insertPatient: patient already has records; not adding them again:', patient.id);
+    return true;
   }
 
+  await insertEncounter(patient.id, patient.currentEncounter);
+  // A patient created from a scanned page has visits but no doctor-finalised encounter yet.
+  if (!patient.currentEncounter) for (const e of patient.encounters ?? []) await insertEncounterSummary(patient.id, e);
+  await insertScores(patient.id, patient.scaleScores ?? []);
+
+
+  // Biomarkers
+  if (patient.biomarkers) {
+    const rows: { patient_id: string; biomarker_type: string; value: number; recorded_at: string }[] = [];
+    const push = (type: string, records: { date: string; value: number }[]) => {
+      records.forEach((r) => rows.push({ patient_id: patient.id, biomarker_type: type, value: r.value, recorded_at: r.date }));
+    };
+    push('weight', patient.biomarkers.weight ?? []);
+    push('systolicBP', patient.biomarkers.systolicBP ?? []);
+    push('diastolicBP', patient.biomarkers.diastolicBP ?? []);
+    push('sleepHours', patient.biomarkers.sleepHours ?? []);
+    push('vitaminD', patient.biomarkers.vitaminD ?? []);
+    push('vitaminB12', patient.biomarkers.vitaminB12 ?? []);
+    if (patient.biomarkers.hbA1c) push('hbA1c', patient.biomarkers.hbA1c);
+    if (rows.length) await supabase.from('biomarkers').insert(rows);
+  }
+
+  // Clinical journey
+  if (patient.clinicalJourney?.length) {
+    await supabase.from('clinical_journey').insert(
+      patient.clinicalJourney.map((j) => ({
+        patient_id: patient.id,
+        facility_name: j.facility,
+        facility_uhid: j.facilityUhid ?? null,
+        clinician_name: j.clinician || null,
+        start_date: j.date,
+        end_date: j.endDate ?? null,
+        reason_for_visit: j.reasonForVisit ?? null,
+        outcome: j.outcome ?? null,
+        prescribed_medications: j.prescribedMedications ?? null,
+        medication_changes: j.medicationChanges ?? null,
+      }))
+    );
+  }
+
+  // Scanned prescriptions: we don't delete/re-insert on every save; only add new ones via scanner. So skip here.
+  return true;
+}
+
+export async function updatePatientInSupabase(patient: Patient, previous?: Patient): Promise<boolean> {
+  // Saving an existing patient only ADDS what is new. It never deletes rows: the old version deleted and rewrote
+  // encounters, assessments, biomarkers and journey from the in-memory copy, which wiped history (assessments were
+  // never written back, and only the latest encounter was). Without the previous copy, only the patient row is updated.
+  if (!isSupabaseConfigured()) return false;
+  const relational = await isRelationalSchema();
+  if (!relational) return insertPatientLegacy(patient);
+
+  const fields: Record<string, unknown> = {
+    full_name: patient.name,
+    dob: patient.dob,
+    gender: patient.gender,
+    contact_number: patient.contact,
+    clinical_status: patient.clinicalStatus,
+    reception_notes: patient.receptionNotes,
+    visit_type: patient.visitType,
+    chief_complaint: patient.chiefComplaint,
+    assigned_doctor_name: patient.assignedDoctor,
+    diagnosis: patient.diagnosis,
+    first_diagnosis_date: patient.firstDiagnosisDate,
+  };
+  const before: Record<string, unknown> = previous
+    ? {
+        full_name: previous.name, dob: previous.dob, gender: previous.gender, contact_number: previous.contact,
+        clinical_status: previous.clinicalStatus, reception_notes: previous.receptionNotes, visit_type: previous.visitType,
+        chief_complaint: previous.chiefComplaint, assigned_doctor_name: previous.assignedDoctor, diagnosis: previous.diagnosis,
+        first_diagnosis_date: previous.firstDiagnosisDate,
+      }
+    : {};
+  // Only fields that have a value and changed: an empty or missing value never overwrites what is stored.
+  const changed = Object.fromEntries(
+    Object.entries(fields).filter(([k, v]) => v !== undefined && v !== null && v !== '' && v !== before[k])
+  );
+  if (Object.keys(changed).length) {
+    const { error } = await supabase.from('patients').update({ ...changed, updated_at: new Date().toISOString() }).eq('id', patient.id);
+    if (error) console.warn('[patientService] update patient error:', error.message);
+  }
+  if (!previous) return true;
+
+  // A newly finalised encounter.
+  if (patient.currentEncounter && patient.currentEncounter !== previous.currentEncounter) {
+    await insertEncounter(patient.id, patient.currentEncounter);
+  }
+
+  // New journey entries (for example from a scanned prescription).
+  const oldJourney = new Set(previous.clinicalJourney ?? []);
+  const newJourney = (patient.clinicalJourney ?? []).filter(j => !oldJourney.has(j));
+  if (newJourney.length) {
+    const { error } = await supabase.from('clinical_journey').insert(
+      newJourney.map((j) => ({
+        patient_id: patient.id,
+        facility_name: j.facility,
+        facility_uhid: j.facilityUhid ?? null,
+        clinician_name: j.clinician || null,
+        start_date: j.date,
+        end_date: j.endDate ?? null,
+        reason_for_visit: j.reasonForVisit ?? null,
+        outcome: j.outcome ?? null,
+        prescribed_medications: j.prescribedMedications ?? null,
+        medication_changes: j.medicationChanges ?? null,
+      }))
+    );
+    if (error) console.warn('[patientService] insert journey error:', error.message);
+  }
+
+  // New visits read from scanned pages.
+  const oldVisits = new Set(previous.encounters ?? []);
+  for (const e of (patient.encounters ?? []).filter(x => !oldVisits.has(x))) await insertEncounterSummary(patient.id, e);
+
+  // New scale scores (for example one read from a scanned page).
+  const scoreKey = (x: { scale: string; score: number; date: string }) => `${x.scale}|${x.date}|${x.score}`;
+  const hadScores = new Set((previous.scaleScores ?? []).map(scoreKey));
+  await insertScores(patient.id, (patient.scaleScores ?? []).filter(x => !hadScores.has(scoreKey(x))));
+
+  // New biomarker readings.
+  const key = (t: string, r: { date: string; value: number }) => `${t}|${r.date}|${r.value}`;
+  const readings = (p: Patient | undefined) =>
+    Object.entries(p?.biomarkers ?? {}).flatMap(([t, list]) =>
+      Array.isArray(list) ? (list as { date: string; value: number }[]).map(r => ({ t, r })) : []
+    );
+  const had = new Set(readings(previous).map(({ t, r }) => key(t, r)));
+  const fresh = readings(patient).filter(({ t, r }) => !had.has(key(t, r)));
+  if (fresh.length) {
+    const { error } = await supabase.from('biomarkers').insert(
+      fresh.map(({ t, r }) => ({ patient_id: patient.id, biomarker_type: t, value: r.value, recorded_at: r.date }))
+    );
+    if (error) console.warn('[patientService] insert biomarkers error:', error.message);
+  }
+  return true;
+}
+
+/** Adds scale totals as assessment rows. Only scale types the database accepts are written. */
+async function insertScores(patientId: string, scores: { scale: string; score: number; date: string }[]): Promise<void> {
+  const allowed = new Set(['PHQ-9', 'GAD-7', 'HAM-D', 'YMRS', 'BPRS', 'CIWA-Ar']);
+  const rows = scores
+    .filter(x => allowed.has(x.scale) && Number.isFinite(x.score) && x.date)
+    .map(x => ({ patient_id: patientId, test_type: x.scale, raw_score: Math.round(x.score), assessment_date: x.date, responses: { source: 'scanned_page' } }));
+  if (!rows.length) return;
+  const { error } = await supabase.from('assessments').insert(rows);
+  if (error) console.warn('[patientService] insert assessments error:', error.message);
+}
+
+/** Frequency code from a written schedule, using the same convention as the stored records
+ *  (1-0-0 OD, 0-0-1 HS, 1-0-1 BD, 1-1-1 TDS). Returns undefined when the schedule is not clear. */
+function frequencyCode(written: string): PrescribedMedication['frequency'] | undefined {
+  const w = (written || '').toUpperCase();
+  const code = w.match(/\b(OD|BD|TDS|HS|PRN)\b/);
+  if (code) return code[1] as PrescribedMedication['frequency'];
+  if (/\bSOS\b/.test(w)) return 'PRN';
+  const m = w.match(/([\d½¼¾.]+|X|_)\s*-\s*([\d½¼¾.]+|X|_)\s*-\s*([\d½¼¾.]+|X|_)/);
+  if (!m) return undefined;
+  const on = [m[1], m[2], m[3]].map(x => !['0', 'X', '_'].includes(x));
+  const n = on.filter(Boolean).length;
+  if (n === 1 && on[2]) return 'HS';
+  return n === 1 ? 'OD' : n === 2 ? 'BD' : n === 3 ? 'TDS' : undefined;
+}
+
+/** Adds one visit read from a scanned page (encounter + medicines). A medicine whose schedule is unclear is kept
+ *  in the visit notes as written rather than given a guessed frequency. Never touches existing encounters. */
+async function insertEncounterSummary(patientId: string, e: EncounterSummary): Promise<void> {
+  const clear = e.medications.filter(m => frequencyCode(m.frequency));
+  const unclear = e.medications.filter(m => !frequencyCode(m.frequency));
+  const notes = [e.notes, unclear.length ? `Schedule unclear, as written: ${unclear.map(m => `${m.name} ${m.dosage} ${m.frequency}`.trim()).join('; ')}` : '']
+    .filter(Boolean).join(' · ');
+  const { data: enc, error } = await supabase
+    .from('clinical_encounters')
+    .insert({
+      patient_id: patientId,
+      primary_diagnosis: e.diagnosis || 'Not recorded',
+      is_confirmed: false,
+      doctor_notes: notes || null,
+      therapy_recommended: e.therapy ?? null,
+      finalized_at: e.date ? `${e.date}T12:00:00+05:30` : null,
+    })
+    .select('id')
+    .single();
+  if (error || !enc?.id) {
+    console.warn('[patientService] insert scanned visit error:', error?.message);
+    return;
+  }
+  if (clear.length) {
+    const { error: medError } = await supabase.from('prescribed_medications').insert(
+      clear.map(m => ({
+        encounter_id: enc.id,
+        medicine_name: m.name,
+        dosage: m.dosage || 'unclear',
+        frequency: frequencyCode(m.frequency),
+        duration_days: m.durationDays ?? null,
+        duration_text: m.durationText ?? null,
+        instructions: [`as written: ${m.frequency}`, m.instructions].filter(Boolean).join(' · '),
+      }))
+    );
+    if (medError) console.warn('[patientService] insert scanned medicines error:', medError.message);
+  }
+}
+
+/** Adds one encounter (and its medicines). Never touches existing encounters. */
+async function insertEncounter(patientId: string, encounter: ClinicalEncounter | undefined): Promise<void> {
+  if (!encounter) return;
+  const patient = { id: patientId, currentEncounter: encounter };
   if (patient.currentEncounter) {
     const { data: enc } = await supabase
       .from('clinical_encounters')
@@ -444,49 +649,6 @@ export async function insertPatient(patient: Patient): Promise<boolean> {
       );
     }
   }
-
-  // Assessments: replace all for this patient
-  await supabase.from('assessments').delete().eq('patient_id', patient.id);
-  // (We don't have assessments on Patient type directly; they're on Session. So skip unless we add session/assessment sync.)
-
-  // Biomarkers
-  await supabase.from('biomarkers').delete().eq('patient_id', patient.id);
-  if (patient.biomarkers) {
-    const rows: { patient_id: string; biomarker_type: string; value: number; recorded_at: string }[] = [];
-    const push = (type: string, records: { date: string; value: number }[]) => {
-      records.forEach((r) => rows.push({ patient_id: patient.id, biomarker_type: type, value: r.value, recorded_at: r.date }));
-    };
-    push('weight', patient.biomarkers.weight ?? []);
-    push('systolicBP', patient.biomarkers.systolicBP ?? []);
-    push('diastolicBP', patient.biomarkers.diastolicBP ?? []);
-    push('sleepHours', patient.biomarkers.sleepHours ?? []);
-    push('vitaminD', patient.biomarkers.vitaminD ?? []);
-    push('vitaminB12', patient.biomarkers.vitaminB12 ?? []);
-    if (patient.biomarkers.hbA1c) push('hbA1c', patient.biomarkers.hbA1c);
-    if (rows.length) await supabase.from('biomarkers').insert(rows);
-  }
-
-  // Clinical journey
-  await supabase.from('clinical_journey').delete().eq('patient_id', patient.id);
-  if (patient.clinicalJourney?.length) {
-    await supabase.from('clinical_journey').insert(
-      patient.clinicalJourney.map((j) => ({
-        patient_id: patient.id,
-        facility_name: j.facility,
-        facility_uhid: j.facilityUhid ?? null,
-        clinician_name: j.clinician || null,
-        start_date: j.date,
-        end_date: j.endDate ?? null,
-        reason_for_visit: j.reasonForVisit ?? null,
-        outcome: j.outcome ?? null,
-        prescribed_medications: j.prescribedMedications ?? null,
-        medication_changes: j.medicationChanges ?? null,
-      }))
-    );
-  }
-
-  // Scanned prescriptions: we don't delete/re-insert on every save; only add new ones via scanner. So skip here.
-  return true;
 }
 
 /** Parse stated duration text ("15 days", "2 months", "4 weeks") into days; undefined if unclear/not stated. */
@@ -664,10 +826,6 @@ export async function saveScannedPrescriptionToSupabase(patientId: string, rx: S
   } catch (e) {
     console.warn('[patientService] saveScannedPrescriptionToSupabase warning:', e);
   }
-}
-
-export async function updatePatientInSupabase(patient: Patient): Promise<boolean> {
-  return insertPatient(patient);
 }
 
 /** Legacy: single-table payload (old migration). */

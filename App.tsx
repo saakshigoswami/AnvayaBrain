@@ -5,6 +5,7 @@ import PatientDetail from './components/PatientDetail';
 import NewPatientForm from './components/NewPatientForm';
 import Collaborations from './components/Collaborations';
 import ClinicalInsights from './components/ClinicalInsights';
+import ResearchCorner from './components/ResearchCorner';
 import LandingPage from './components/LandingPage';
 import { Patient } from './types';
 import { MOCK_PATIENTS } from './constants';
@@ -15,8 +16,10 @@ import PatientLogin from './components/patient/PatientLogin';
 import PatientApp from './components/patient/PatientApp';
 import { clearSession, loadSession, patientLogin } from './lib/patientSession';
 import PrescriptionScanner from './components/PrescriptionScanner';
+import { AskClinicLauncher } from './components/AskClinic';
 import type { ScannedPrescription } from './types';
 import { Users, Plus, ScanLine, Building2, FileText, Route } from 'lucide-react';
+import { recordRichness, THIN_RECORD_VISITS } from './lib/recordRichness';
 
 const DashboardOverview: React.FC<{
   patients: Patient[];
@@ -38,7 +41,17 @@ const DashboardOverview: React.FC<{
     scannedPages += p.prescriptions?.length ?? 0;
     for (const j of p.clinicalJourney ?? []) visits.push({ record: p, patient: p.name, facility: j.facility, date: j.date });
   }
-  const recent = visits.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+  // Latest visit per patient, newest first, with thin records (fewer than 3 visit dates, e.g. a single test scan)
+  // after the patients who have a full history.
+  const seen = new Set<string>();
+  const recent = visits
+    .sort((a, b) => {
+      const thinA = recordRichness(a.record) < THIN_RECORD_VISITS ? 1 : 0;
+      const thinB = recordRichness(b.record) < THIN_RECORD_VISITS ? 1 : 0;
+      return thinA - thinB || b.date.localeCompare(a.date);
+    })
+    .filter(v => (seen.has(v.record.id) ? false : (seen.add(v.record.id), true)))
+    .slice(0, 4);
   const stats = [
     { label: t('dash.stat.patients'), value: String(patients.length), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
     { label: t('dash.stat.facilities'), value: String(facilityNames.size), icon: Building2, color: 'text-indigo-600', bg: 'bg-indigo-50' },
@@ -48,51 +61,51 @@ const DashboardOverview: React.FC<{
   const today = new Date().toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
   return (
   <div className="p-8">
-    <div className="flex justify-between items-center mb-8">
+    <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-6">
       <div>
         <h1 className="text-3xl font-bold text-slate-800">{t('dash.welcome')}</h1>
         <p className="text-slate-500 mt-1">{t('dash.subtitle')}</p>
       </div>
-      <div className="flex items-center space-x-4">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           onClick={onScanForNewPatient}
-          className="flex items-center px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100 transition font-bold border border-indigo-100 shadow-sm"
+          className="flex items-center h-10 px-4 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100 transition text-sm font-bold border border-indigo-100 shadow-sm"
         >
           <ScanLine className="w-4 h-4 mr-2" />
           {t('dash.scanExternal')}
         </button>
         <button 
           onClick={onAddPatient}
-          className="flex items-center px-6 py-3 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition font-bold shadow-lg shadow-indigo-200"
+          className="flex items-center h-10 px-4 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition text-sm font-bold shadow-sm"
         >
-          <Plus className="w-5 h-5 mr-2" />
+          <Plus className="w-4 h-4 mr-2" />
           {t('dash.addPatient')}
         </button>
-        <div className="px-4 py-3 bg-white border border-slate-200 rounded-xl text-slate-600 text-sm font-medium">
+        <div className="hidden lg:flex items-center h-10 px-4 bg-white border border-slate-200 rounded-xl text-slate-600 text-sm font-medium whitespace-nowrap">
           {t('dash.today', { date: today })}
         </div>
       </div>
     </div>
 
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       {stats.map((stat) => (
-        <div key={stat.label} className="bg-white p-6 rounded-2xl border border-slate-100 clinical-shadow">
-          <div className={`${stat.bg} w-10 h-10 rounded-lg flex items-center justify-center mb-4`}>
+        <div key={stat.label} className="bg-white p-5 rounded-2xl border border-slate-100 clinical-shadow">
+          <div className={`${stat.bg} w-9 h-9 rounded-lg flex items-center justify-center mb-3`}>
             <stat.icon className={`w-5 h-5 ${stat.color}`} />
           </div>
-          <p className="text-sm font-medium text-slate-500 uppercase tracking-wider">{stat.label}</p>
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{stat.label}</p>
           <p className="text-2xl font-bold text-slate-800 mt-1">{stat.value}</p>
         </div>
       ))}
     </div>
 
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-      <div className="bg-white p-6 rounded-2xl border border-slate-100 clinical-shadow">
-        <div className="flex justify-between items-center mb-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+      <div className="bg-white p-5 rounded-2xl border border-slate-100 clinical-shadow">
+        <div className="flex justify-between items-center mb-3">
           <h3 className="text-lg font-bold text-slate-800">{t('dash.recent')}</h3>
           <button onClick={onSeeAll} className="text-indigo-600 text-sm font-semibold hover:underline">{t('dash.viewAll')}</button>
         </div>
-        <div className="space-y-4">
+        <div className="-mx-2 space-y-1">
           {recent.length === 0 && <p className="text-sm text-slate-400 p-4">{t('dash.noVisits')}</p>}
           {recent.map((item) => ({
             record: item.record,
@@ -104,28 +117,28 @@ const DashboardOverview: React.FC<{
               type="button"
               key={i}
               onClick={() => onSelectPatient(item.record)}
-              className="w-full text-left flex items-center p-4 hover:bg-slate-50 rounded-xl transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className="w-full text-left flex items-center px-2 py-2.5 hover:bg-slate-50 rounded-xl transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             >
-              <div className="w-10 h-10 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-500 mr-4">
+              <div className="w-9 h-9 shrink-0 bg-slate-100 rounded-full flex items-center justify-center font-bold text-slate-500 mr-3">
                 {item.patient[0]}
               </div>
-              <div className="flex-1">
-                <p className="font-bold text-slate-800">{item.patient}</p>
-                <p className="text-xs text-slate-500">{item.type}</p>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-slate-800 truncate">{item.patient}</p>
+                <p className="text-xs text-slate-500 truncate">{item.type}</p>
               </div>
-              <span className="text-xs text-slate-400">{item.time}</span>
+              <span className="text-xs text-slate-400 whitespace-nowrap ml-3">{item.time}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="bg-slate-900 p-8 rounded-2xl text-white relative overflow-hidden">
+      <div className="bg-slate-900 p-6 rounded-2xl text-white relative overflow-hidden">
         <div className="relative z-10">
-          <h3 className="text-xl font-bold mb-4">{t('dash.intel.title')}</h3>
-          <p className="text-slate-400 text-sm leading-relaxed mb-8">
+          <h3 className="text-lg font-bold mb-2">{t('dash.intel.title')}</h3>
+          <p className="text-slate-400 text-sm leading-relaxed mb-5">
             {t('dash.intel.body')}
           </p>
-          <button onClick={onSeeAll} className="px-6 py-3 bg-indigo-600 rounded-xl font-bold hover:bg-indigo-700 transition">
+          <button onClick={onSeeAll} className="h-10 px-5 bg-indigo-600 rounded-xl text-sm font-bold hover:bg-indigo-700 transition">
             {t('dash.intel.cta')}
           </button>
         </div>
@@ -137,7 +150,7 @@ const DashboardOverview: React.FC<{
 };
 
 const App: React.FC = () => {
-  const [activeView, setActiveView] = useState<'landing' | 'dashboard' | 'patients' | 'settings' | 'new-patient' | 'messages' | 'insights' | 'find-care' | 'patient-login' | 'patient-app'>('landing');
+  const [activeView, setActiveView] = useState<'landing' | 'dashboard' | 'patients' | 'settings' | 'new-patient' | 'messages' | 'insights' | 'research' | 'find-care' | 'patient-login' | 'patient-app'>('landing');
   const { t } = useI18n();
   const [patientRecord, setPatientRecord] = useState<Patient | null>(null);
   // If this tab already has a patient session, restore it (fresh data from the server) instead of asking again.
@@ -203,15 +216,17 @@ const App: React.FC = () => {
   };
 
   const handleAddPatient = (newPatient: Patient) => {
-    setPatients(prev => [newPatient, ...prev]);
+    setPatients(prev => [...prev, newPatient]); // new patients go to the end of the lists
     setActiveView('patients');
     insertPatient(newPatient);
   };
 
   const updatePatient = (updatedPatient: Patient) => {
+    const previous = patients.find(p => p.id === updatedPatient.id) ?? (selectedPatient?.id === updatedPatient.id ? selectedPatient : undefined);
     setPatients(prev => prev.map(p => p.id === updatedPatient.id ? updatedPatient : p));
     setSelectedPatient(updatedPatient);
-    updatePatientInSupabase(updatedPatient);
+    // Adds only what changed compared with the previous copy; never deletes stored history.
+    updatePatientInSupabase(updatedPatient, previous ?? undefined);
   };
 
   const renderContent = () => {
@@ -265,6 +280,8 @@ const App: React.FC = () => {
         return <Collaborations />;
       case 'insights':
         return <ClinicalInsights patients={patients} />;
+      case 'research':
+        return <ResearchCorner patients={patients} />;
       case 'find-care':
         return <FindCare />;
       default:
@@ -296,17 +313,27 @@ const App: React.FC = () => {
       <PatientLogin
         onSuccess={p => { setPatientRecord(p); setActiveView('patient-app'); }}
         onBackToDoctor={() => setActiveView('landing')}
+        onSwitchToDoctor={() => { setSelectedPatient(null); setActiveView('dashboard'); }}
       />
     );
   }
 
+  // The patient app holds a reduced copy of the record (no diagnosis, scores or notes), so it must never write that copy
+  // back over the full record. Daily Log entries stay on this device for now; they have no table yet.
   const updatePatientRecord = (updated: Patient) => {
     setPatientRecord(updated);
-    updatePatientInSupabase(updated);
   };
 
   if (activeView === 'patient-app' && patientRecord) {
-    return <PatientApp patient={patientRecord} onSignOut={() => { clearSession(); setPatientRecord(null); setActiveView('landing'); }} onUpdate={updatePatientRecord} />;
+    return (
+      <PatientApp
+        patient={patientRecord}
+        onHome={() => setActiveView('landing')}
+        onSwitchToDoctor={() => { setSelectedPatient(null); setActiveView('dashboard'); }}
+        onSignOut={() => { clearSession(); setPatientRecord(null); setActiveView('landing'); }}
+        onUpdate={updatePatientRecord}
+      />
+    );
   }
 
   if (activeView === 'landing') {
@@ -318,8 +345,10 @@ const App: React.FC = () => {
       activeView={activeView === 'new-patient' ? 'patients' : activeView as any}
       onNavigate={handleNavigate}
       onLogoClick={() => setActiveView('landing')}
+      onSwitchToPatient={() => setActiveView(patientRecord ? 'patient-app' : 'patient-login')}
     >
       {renderContent()}
+      <AskClinicLauncher patients={patients} />
       {showDashboardScanner && (
         <PrescriptionScanner
           onCancel={() => setShowDashboardScanner(false)}
@@ -340,9 +369,9 @@ const App: React.FC = () => {
             const merged = mergeScanIntoPatient(existing, rx);
             if (existing) {
               setPatients(prev => prev.map(p => (p.id === merged.id ? merged : p)));
-              updatePatientInSupabase(merged);
+              updatePatientInSupabase(merged, existing); // adds only what the scan added
             } else {
-              setPatients(prev => [merged, ...prev]);
+              setPatients(prev => [...prev, merged]);
               insertPatient(merged);
             }
             saveScannedPrescriptionToSupabase(merged.id, rx);

@@ -24,3 +24,12 @@ dist-ssr
 *.sw?
 ~$*
 *.tmp
+dist-server
+
+# Internal planning notes and raw datasets (keep out of public repo)
+read.md
+MASTER_PLAN.md
+current_eklavyabharat.md
+planned_eklavyabharat.md
+data_raw/
+public/demo-scans/

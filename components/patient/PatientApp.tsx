@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { House, Pill, Route, FolderOpen, MapPin, LogOut, LifeBuoy, X, Phone, Globe2, ClipboardCheck, FlaskConical } from 'lucide-react';
+import { House, Pill, Route, FolderOpen, MapPin, LogOut, LifeBuoy, X, Phone, Globe2, ClipboardCheck, FlaskConical, ArrowRightLeft, Stethoscope } from 'lucide-react';
 import type { Patient, ScannedPrescription } from '../../types';
 import { LANGUAGES, useI18n } from '../../lib/i18n';
 import { buildVisits } from '../../lib/story';
@@ -48,7 +48,13 @@ const HelpSheet: React.FC<{ onClose: () => void }> = ({ onClose }) => {
   );
 };
 
-const PatientApp: React.FC<{ patient: Patient; onSignOut: () => void; onUpdate: (p: Patient) => void }> = ({ patient, onSignOut, onUpdate }) => {
+const PatientApp: React.FC<{
+  patient: Patient;
+  onHome?: () => void;
+  onSwitchToDoctor?: () => void;
+  onSignOut: () => void;
+  onUpdate: (p: Patient) => void;
+}> = ({ patient, onHome, onSwitchToDoctor, onSignOut, onUpdate }) => {
   const { t, lang, setLang } = useI18n();
   const [tab, setTab] = useState<Tab>('home');
   const [helpOpen, setHelpOpen] = useState(false);
@@ -85,10 +91,31 @@ const PatientApp: React.FC<{ patient: Patient; onSignOut: () => void; onUpdate: 
       <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-100">
         <div className="max-w-6xl mx-auto px-3 sm:px-4 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <img src={logo} alt="" className="w-9 h-9 rounded-xl object-contain" />
-            <span className="font-black text-slate-800 truncate hidden sm:inline">{firstName}</span>
+            <button
+              type="button"
+              onClick={onHome}
+              aria-label={t('p.login.back')}
+              title={t('p.login.back')}
+              className="flex items-center gap-2.5 min-w-0 rounded-xl p-1 -ml-1 hover:bg-slate-100 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <img src={logo} alt="Anvaya Brain" className="w-9 h-9 rounded-xl object-contain" />
+              <span className="font-black text-slate-800 truncate hidden sm:inline">{firstName}</span>
+            </button>
           </div>
           <div className="flex items-center gap-2 min-w-0">
+            {onSwitchToDoctor && (
+              <button
+                type="button"
+                onClick={onSwitchToDoctor}
+                className="group inline-flex items-center gap-1.5 h-10 px-3 sm:px-4 shrink-0 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-600 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-200/70 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              >
+                <span aria-hidden className="w-2 h-2 rounded-full bg-emerald-300 animate-ping hidden sm:inline-block" />
+                <Stethoscope className="w-4 h-4 transition-transform duration-300 group-hover:-rotate-12" aria-hidden />
+                <span className="hidden md:inline">Switch to Doctor App Demo</span>
+                <span className="md:hidden">Doctor Demo</span>
+                <ArrowRightLeft className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-180" aria-hidden />
+              </button>
+            )}
             <label className="relative flex items-center min-w-0">
               <Globe2 className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
               <select value={lang} onChange={e => setLang(e.target.value as typeof lang)} aria-label={t('lang.label')} className="h-11 pl-9 pr-2 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 max-w-[7.5rem] sm:max-w-[8.5rem]">

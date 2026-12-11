@@ -9,7 +9,7 @@ export const mlPatient: Partial<Record<PatientKey, string>> = {
   'p.login.title': 'സ്വാഗതം',
   'p.login.sub': 'നിങ്ങളുടെ മരുന്നുകൾ, രേഖകൾ, ചികിത്സയുടെ യാത്ര എന്നിവ കാണാൻ സൈൻ ഇൻ ചെയ്യുക.',
   'p.login.id': 'രോഗി ഐഡി',
-  'p.login.idHint': 'ഈ ഐഡി നിങ്ങളുടെ ആശുപത്രി തന്നതാണ്. ഉദാഹരണം: B1-P020',
+  'p.login.idHint': 'ഈ ഐഡി നിങ്ങളുടെ ആശുപത്രി തന്നതാണ്. ഉദാഹരണം: EB-P034',
   'p.login.dob': 'ജനനത്തീയതി (ഇതാണ് നിങ്ങളുടെ പാസ്‌വേഡ്)',
   'p.login.day': 'ദിവസം',
   'p.login.month': 'മാസം',

@@ -1,5 +1,6 @@
 
 import React from 'react';
+import { byRichness } from '../lib/recordRichness';
 import { Patient } from '../types';
 import { useI18n } from '../lib/i18n';
 import { Search, Plus, User, MoreVertical, Calendar, UserCheck } from 'lucide-react';
@@ -47,17 +48,24 @@ const PatientList: React.FC<PatientListProps> = ({ patients, onSelectPatient, on
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {patients.map(patient => (
+        {[...patients].sort(byRichness).map(patient => (
           <div 
             key={patient.id} 
             onClick={() => onSelectPatient(patient)}
-            className="bg-white p-6 rounded-2xl border border-slate-100 clinical-shadow hover:border-indigo-300 hover:shadow-lg transition cursor-pointer group flex flex-col h-full"
+            role="button"
+            tabIndex={0}
+            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectPatient(patient); } }}
+            className="bg-white p-5 rounded-2xl border border-slate-100 clinical-shadow hover:border-indigo-300 hover:shadow-lg transition cursor-pointer group flex flex-col h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
           >
-            <div className="flex justify-between items-start mb-4">
-              <div className="w-12 h-12 bg-indigo-50 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition">
-                <User className="w-6 h-6 text-indigo-600 group-hover:text-white transition" />
+            <div className="flex items-start gap-3 mb-4">
+              <div className="w-10 h-10 shrink-0 bg-indigo-50 rounded-xl flex items-center justify-center group-hover:bg-indigo-600 transition">
+                <User className="w-5 h-5 text-indigo-600 group-hover:text-white transition" />
               </div>
-              <div className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter ${
+              <div className="min-w-0 flex-1">
+                <h3 className="text-lg font-bold text-slate-800 leading-tight truncate">{patient.name}</h3>
+                <p className="text-sm text-slate-500 truncate">{patient.diagnosis || patient.chiefComplaint || t('pl.dxPending')}</p>
+              </div>
+              <div className={`shrink-0 px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter ${
                 patient.clinicalStatus === 'In Progress' ? 'bg-amber-50 text-amber-600' : 
                 patient.clinicalStatus === 'Under Treatment' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-50 text-slate-500'
               }`}>
@@ -65,10 +73,7 @@ const PatientList: React.FC<PatientListProps> = ({ patients, onSelectPatient, on
               </div>
             </div>
             
-            <h3 className="text-xl font-bold text-slate-800 mb-1">{patient.name}</h3>
-            <p className="text-sm text-slate-500 mb-4 truncate">{patient.diagnosis || patient.chiefComplaint || t('pl.dxPending')}</p>
-            
-            <div className="mt-auto pt-4 border-t border-slate-50 space-y-3">
+            <div className="mt-auto pt-3 border-t border-slate-100 space-y-3">
               <div className="flex items-center text-xs text-slate-600 font-bold">
                  <UserCheck className="w-3.5 h-3.5 mr-2 text-indigo-400" />
                  <span className="text-slate-400 font-medium mr-1 uppercase text-[9px]">{t('pl.assigned')}</span> {patient.assignedDoctor || t('pl.unassigned')}

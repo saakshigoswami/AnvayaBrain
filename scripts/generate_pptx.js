@@ -936,7 +936,7 @@ function addHeader(slide, category, slideNum) {
 }
 
 // Generate Presentation
-const outputPath = path.resolve("./public/Eklavya_Bharat_Pitch_Deck.pptx");
+const outputPath = path.resolve("./docs/Eklavya_Bharat_Pitch_Deck.pptx");
 pptx.writeFile({ fileName: outputPath }).then(fileName => {
   console.log(`Successfully generated pitch deck at: ${fileName}`);
 }).catch(err => {

@@ -1,7 +1,7 @@
 # Eklavya Bharat: Investor Pitch Deck & Diligence Guide
 
-> **Document Status**: Pre-Seed Investor Ready (November 2026)  
-> **Interactive Deck View**: Open `public/pitch-deck.html` in browser or visit `/pitch-deck.html`  
+> **Document Status**: Buildathon & Pre-Seed Investor Ready (November 2026)  
+> **Interactive Deck View**: Open `docs/pitch-deck.html` in a browser (kept out of `public/` so the confidential deck is not served by the live site)  
 > **Key Founders**: Saakshi Goswami (NIMHANS Neuroscience Scholar) & Mukul Israni (AI Product Manager)
 
 ---
@@ -138,11 +138,11 @@
 - **Timeline**:
   - *Phase 0 & 1 (Done)*: React 19 app, Supabase relational schema, board-game timeline, 10-language patient companion.
   - *Phase 2 & 3 (Done)*: Fine-tuned Gemma 4 on 1,777 pages on dual A100 GPUs, token confidence bands, on-device consent lock.
-  - *Current Milestone (Today)*: Integrated end-to-end prototype with 10 screened multi-visit patient test cohorts.
+  - *Buildathon Milestone (Today)*: Integrated end-to-end prototype with 10 screened multi-visit patient test cohorts.
   - *Q1 2027*: Formal clinical validation pilot at NIMHANS.
   - *Q2-Q3 2027*: ABDM Sandbox HIP integration and federated learning coordinator.
 - **Speaker Script**:
-  > "In just 30 days, we progressed from code to a working prototype: our platform is deployed on Vercel, our Gemma 4 model is trained on dual A100s, and our consent-lock schema is applied. All 10 demo patient cohorts were screened for medical accuracy. Next, we are formalising our ethics clearance and clinical pilot at NIMHANS."
+  > "In just 30 days, we progressed from code to a working prototype: our platform is deployed on Vercel, our Gemma 4 model is trained on dual A100s, and our consent-lock schema is applied. All 10 demo patient cohorts were screened for medical accuracy. Following the Buildathon, we are formalising our ethics clearance and clinical pilot at NIMHANS."
 
 ---
 

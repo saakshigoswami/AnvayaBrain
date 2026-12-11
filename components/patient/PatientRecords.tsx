@@ -45,7 +45,7 @@ const PatientRecords: React.FC<Props> = ({ docs, openPage }) => {
             {groups.map(([date, list]) => (
               <section key={date}>
                 <h2 className="text-xl font-black text-slate-700 mb-3">{fmtDate(date, locale)}</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
                   {list.map(d => (
                     <button key={d.id} onClick={() => openPage(d, visible)} className="text-left rounded-3xl bg-white border-2 border-slate-100 shadow-md shadow-slate-200/60 overflow-hidden hover:border-indigo-300 hover:-translate-y-0.5 transition">
                       <div className="h-44 bg-slate-100 overflow-hidden">

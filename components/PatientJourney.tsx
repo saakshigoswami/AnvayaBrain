@@ -202,8 +202,8 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Header Summary Card */}
-      <Card className="p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <Card className="p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-2">
           <div className="flex items-center gap-4">
             <h3 className="text-3xl font-black text-slate-800 tracking-tight">{patient.name}</h3>
             <span className="text-slate-400 text-lg font-medium">
@@ -220,11 +220,11 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
           </div>
         </div>
 
-        <p className="text-slate-600 text-lg font-medium mb-8">
+        <p className="text-slate-600 text-base font-medium mb-5">
           {age}M with {patient.diagnosis}, {trials.length} medication trials across {visits.length} visits
         </p>
 
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-8 pt-6 border-t border-slate-100">
+        <div className="grid grid-cols-3 md:grid-cols-6 gap-6 pt-5 border-t border-slate-100">
           <div>
             <Label>Under Care</Label>
             <p className="text-xl font-black text-slate-800 mt-1">
@@ -258,10 +258,10 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Regimen Card */}
-        <Card className="p-6">
-          <h4 className="text-sm font-black text-slate-800 uppercase tracking-[0.2em] mb-6">Regimen at the last visit</h4>
+        <Card className="p-5">
+          <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Regimen at the last visit</h4>
           <div className="overflow-hidden">
             <table className="w-full text-left">
               <thead>
@@ -279,10 +279,10 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
                   const sinceVisit = visits.findIndex(v => v.ms === firstCourse?.startMs) + 1;
                   return (
                     <tr key={i} className="group hover:bg-slate-50/50 transition-colors">
-                      <td className="py-4 text-sm font-medium text-slate-800">{m.brand || m.molecule}</td>
-                      <td className="py-4 text-sm font-medium text-indigo-600">{m.molecule}</td>
-                      <td className="py-4 text-sm font-medium text-slate-600">{m.dose} · {m.frequency}</td>
-                      <td className="py-4 text-sm font-medium text-slate-400 text-right">visit {sinceVisit || 1}</td>
+                      <td className="py-3 text-sm font-medium text-slate-800">{m.brand || m.molecule}</td>
+                      <td className="py-3 text-sm font-medium text-indigo-600">{m.molecule}</td>
+                      <td className="py-3 text-sm font-medium text-slate-600">{m.dose} · {m.frequency}</td>
+                      <td className="py-3 text-sm font-medium text-slate-400 text-right">visit {sinceVisit || 1}</td>
                     </tr>
                   );
                 })}
@@ -292,8 +292,8 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
         </Card>
 
         {/* Facilities Card */}
-        <Card className="p-6">
-          <h4 className="text-sm font-black text-slate-800 uppercase tracking-[0.2em] mb-6">Facilities and their hospital numbers</h4>
+        <Card className="p-5">
+          <h4 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">Facilities and their hospital numbers</h4>
           <div className="space-y-4">
             <div className="flex justify-between text-[10px] font-black text-slate-400 uppercase tracking-widest border-b border-slate-50 pb-3">
               <span>Facility</span>
@@ -322,24 +322,22 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
       {/* Paper Trail Plot */}
       <PaperTrail documents={docs} onOpen={(d) => { setOpenDoc(d); setImgFailed(false); }} />
 
-      {/* Medication Trials Timeline */}
-      <Card className="p-8">
-        <div className="flex justify-between items-start mb-8">
-          <div>
-            <h4 className="text-xl font-black text-slate-800 tracking-tight">Medication trials</h4>
-          </div>
+      {/* Medication trials and what the numbers did: one card, one shared date axis, so both fit on one screen */}
+      <Card className="p-5 md:p-6">
+        <div className="flex flex-wrap justify-between items-start gap-2 mb-3">
+          <h4 className="text-lg font-black text-slate-800 tracking-tight">Medication trials and what the numbers did</h4>
           <div className="text-right">
-            <p className="text-xs font-bold text-slate-500">Bar length is days on the drug.</p>
-            <p className="text-xs font-bold text-slate-400">The mark is six weeks, the point a trial becomes adequate.</p>
+            <p className="text-[11px] font-bold text-slate-500">Bar length is days on the drug; the mark is six weeks, when a trial becomes adequate.</p>
+            <p className="text-[11px] font-bold text-slate-400">Scores below share the same date axis, so a change of drug can be read against what followed it.</p>
           </div>
         </div>
 
-        <div className="relative mt-12 pb-12 overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <div className="min-w-[800px]">
-            {/* Date axis */}
-            <div className="flex gap-4 mb-4 border-b border-slate-100 pb-2">
+            {/* Shared date axis */}
+            <div className="flex gap-4 mb-2 border-b border-slate-100 pb-1.5">
               <div className="w-48 shrink-0" />
-              <div className="relative flex-1 h-6">
+              <div className="relative flex-1 h-5">
                 {ticks.map(t => (
                   <span key={t.ms} className="absolute -translate-x-1/2 text-[10px] font-bold text-slate-400 uppercase tracking-widest" style={{ left: `${pos(t.ms)}%` }}>
                     {t.label}
@@ -348,159 +346,121 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
               </div>
             </div>
 
-            <div className="space-y-6 relative">
-              {/* Vertical Gridlines */}
+            <div className="relative">
+              {/* Vertical gridlines through both parts */}
               <div className="absolute top-0 bottom-0 right-0 pointer-events-none" style={{ left: '13rem' }}>
-                {ticks.map(t => <i key={t.ms} className="absolute top-0 bottom-0 w-px bg-slate-50" style={{ left: `${pos(t.ms)}%` }} />)}
+                {ticks.map(t => <i key={t.ms} className="absolute top-0 bottom-0 w-px bg-slate-100" style={{ left: `${pos(t.ms)}%` }} />)}
               </div>
 
-              {trials.map((t, idx) => {
-                const color = t.days >= ADEQUATE_TRIAL_DAYS ? '#10b981' : '#f59e0b';
-                const statusColor = t.days >= ADEQUATE_TRIAL_DAYS ? '#10b981' : t.days > 20 ? '#d97706' : '#be123c';
-                return (
-                  <div key={idx} className="flex gap-4 group">
-                    <div className="w-48 shrink-0">
-                      <p className="text-sm font-black text-slate-800 leading-tight">{t.name}</p>
-                      <p className="text-[10px] font-bold text-slate-400 mt-0.5">{t.dosages[0]}</p>
+              {/* Trials */}
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Medication trials</p>
+              {trials.length === 0 && <p className="text-xs text-slate-500 py-2">No medicines are recorded.</p>}
+              <div className="space-y-1.5 relative">
+                {trials.map((t, idx) => {
+                  const statusColor = t.days >= ADEQUATE_TRIAL_DAYS ? '#10b981' : t.days > 20 ? '#d97706' : '#be123c';
+                  return (
+                    <div key={idx} className="flex gap-4 items-center">
+                      <div className="w-48 shrink-0 min-w-0">
+                        <p className="text-xs font-black text-slate-800 leading-tight truncate">{t.name}</p>
+                        <p className="text-[10px] font-bold text-slate-400 truncate">{t.dosages[0]}</p>
+                      </div>
+                      <div className="relative flex-1 h-6 flex items-center">
+                        {t.courses.map((c, ci) => (
+                          <button
+                            key={ci}
+                            onClick={() => handleTrialClick(c.startMs)}
+                            className="absolute h-5 rounded shadow-sm flex items-center justify-center transition-all hover:scale-[1.05] hover:z-10 cursor-pointer border-none outline-none"
+                            style={{
+                              left: `${pos(c.startMs)}%`,
+                              width: `${Math.max(pos(c.endMs) - pos(c.startMs), 1)}%`,
+                              background: statusColor,
+                              boxShadow: `0 3px 8px ${statusColor}33`,
+                            }}>
+                            <span className="text-[10px] font-black text-white px-2 whitespace-nowrap overflow-hidden">{t.days} d</span>
+                            <div className="absolute top-[-3px] bottom-[-3px] w-px border-l border-white/50 border-dotted pointer-events-none"
+                                 style={{ left: `${(ADEQUATE_TRIAL_DAYS * DAY / (c.endMs - c.startMs)) * 100}%` }} />
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <div className="relative flex-1 h-8 flex items-center">
-                      {t.courses.map((c, ci) => (
-                        <button 
-                             key={ci} 
-                             onClick={() => handleTrialClick(c.startMs)}
-                             className="absolute h-6 rounded shadow-sm flex items-center justify-center transition-all hover:scale-[1.05] hover:z-10 cursor-pointer border-none outline-none group/bar" 
-                             style={{ 
-                               left: `${pos(c.startMs)}%`, 
-                               width: `${Math.max(pos(c.endMs) - pos(c.startMs), 1)}%`, 
-                               background: statusColor,
-                               boxShadow: `0 4px 12px ${statusColor}33`
-                             }}>
-                           <span className="text-[10px] font-black text-white px-2 whitespace-nowrap overflow-hidden">{t.days} d</span>
-                           {/* 6 week mark */}
-                           <div className="absolute top-[-4px] bottom-[-4px] w-px border-l border-white/50 border-dotted pointer-events-none" 
-                                style={{ left: `${(ADEQUATE_TRIAL_DAYS * DAY / (c.endMs - c.startMs)) * 100}%` }} />
-                        </button>
-                      ))}
+                  );
+                })}
+              </div>
+
+              {/* What the numbers did */}
+              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-4 pt-3 mb-1 border-t border-dashed border-slate-200">What the numbers did</p>
+              {scaleNames.length === 0 && sortedWeights.length === 0 && <p className="text-xs text-slate-500 py-2">No scale scores or weights are recorded.</p>}
+              <div className="space-y-3 relative">
+                {scaleNames.map(name => {
+                  const pts = scores.filter(s => s.scale === name).sort((a, b) => a.date.localeCompare(b.date));
+                  const vals = pts.map(p => p.score);
+                  const lo = Math.min(...vals);
+                  const hi = Math.max(...vals);
+                  const first = vals[0];
+                  const last = vals[vals.length - 1];
+                  const y = (v: number) => 38 - ((v - lo) / Math.max(hi - lo, 1)) * 32;
+                  return (
+                    <div key={name} className="flex gap-4">
+                      <div className="w-48 shrink-0">
+                        <p className="text-xs font-black text-slate-800 leading-tight">{name}</p>
+                        <p className="text-[10px] font-bold text-slate-400 mt-0.5">{first} → {last} · {last < first ? "partial response" : "no response"}</p>
+                      </div>
+                      <div className="relative flex-1 h-14">
+                        <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
+                          <polyline points={pts.map(p => `${pos(toMs(p.date))},${y(p.score)}`).join(' ')} fill="none" stroke="#6366f1" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                        </svg>
+                        {pts.map((p, i) => (
+                          <span key={i} title={`${name} ${p.score} on ${p.date}`}
+                            className="absolute w-2 h-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-indigo-500 ring-2 ring-white"
+                            style={{ left: `${pos(toMs(p.date))}%`, top: `${(y(p.score) / 40) * 100}%` }} />
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
 
-            <div className="flex gap-4 mt-10 ml-52">
-               <div className="flex items-center gap-2">
-                 <div className="w-3 h-3 rounded bg-emerald-500" />
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Response</span>
-               </div>
-               <div className="flex items-center gap-2">
-                 <div className="w-3 h-3 rounded bg-orange-600" />
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Partial</span>
-               </div>
-               <div className="flex items-center gap-2">
-                 <div className="w-3 h-3 rounded bg-rose-700" />
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">No response</span>
-               </div>
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* Symptoms & Weight Chart */}
-      <Card className="p-8">
-        <div className="flex justify-between items-start mb-8">
-          <div>
-            <h4 className="text-xl font-black text-slate-800 tracking-tight">What the numbers did</h4>
-          </div>
-          <div className="text-right">
-            <p className="text-xs font-bold text-slate-500">Same axis as above, so a change of drug</p>
-            <p className="text-xs font-bold text-slate-400">can be read against what followed it.</p>
-          </div>
-        </div>
-
-        <div className="relative mt-8 pb-8 overflow-x-auto">
-          <div className="min-w-[800px]">
-            {/* Date axis */}
-            <div className="flex gap-4 mb-4 border-b border-slate-100 pb-2">
-              <div className="w-48 shrink-0" />
-              <div className="relative flex-1 h-6">
-                {ticks.map(t => (
-                  <span key={t.ms} className="absolute -translate-x-1/2 text-[10px] font-bold text-slate-400 uppercase tracking-widest" style={{ left: `${pos(t.ms)}%` }}>
-                    {t.label}
-                  </span>
-                ))}
+                {sortedWeights.length > 0 && (() => {
+                  const vals = sortedWeights.map(w => w.value);
+                  const lo = Math.min(...vals);
+                  const hi = Math.max(...vals);
+                  const first = vals[0];
+                  const last = vals[vals.length - 1];
+                  const y = (v: number) => 38 - ((v - lo) / Math.max(hi - lo, 0.1)) * 32;
+                  return (
+                    <div className="flex gap-4">
+                      <div className="w-48 shrink-0">
+                        <p className="text-xs font-black text-slate-800 leading-tight">Weight</p>
+                        <p className="text-[10px] font-bold text-slate-400 mt-0.5">{(last - first).toFixed(1)} kg over {Math.floor((rawMax - rawMin) / DAY)} days</p>
+                      </div>
+                      <div className="relative flex-1 h-14">
+                        <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
+                          <polyline points={sortedWeights.map(w => `${pos(toMs(w.date))},${y(w.value)}`).join(' ')} fill="none" stroke="#d97706" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                        </svg>
+                        {sortedWeights.map((w, i) => (
+                          <span key={i} title={`Weight ${w.value} kg on ${w.date}`}
+                            className="absolute w-2 h-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-600 ring-2 ring-white"
+                            style={{ left: `${pos(toMs(w.date))}%`, top: `${(y(w.value) / 40) * 100}%` }} />
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </div>
 
-            <div className="space-y-12 relative">
-              {/* Vertical Gridlines */}
-              <div className="absolute top-0 bottom-0 right-0 pointer-events-none" style={{ left: '13rem' }}>
-                {ticks.map(t => <i key={t.ms} className="absolute top-0 bottom-0 w-px bg-slate-50" style={{ left: `${pos(t.ms)}%` }} />)}
+            <div className="flex gap-4 mt-4 ml-52">
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded bg-emerald-500" />
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Adequate (6+ weeks)</span>
               </div>
-
-              {/* Symptom Scale Chart */}
-              {scaleNames.map((name, idx) => {
-                const pts = scores.filter(s => s.scale === name).sort((a, b) => a.date.localeCompare(b.date));
-                const vals = pts.map(p => p.score);
-                const lo = Math.min(...vals);
-                const hi = Math.max(...vals);
-                const first = vals[0];
-                const last = vals[vals.length - 1];
-                const y = (v: number) => 40 - ((v - lo) / Math.max(hi - lo, 1)) * 30;
-                return (
-                  <div key={name} className="flex gap-4">
-                    <div className="w-48 shrink-0">
-                      <p className="text-sm font-black text-slate-800 leading-tight">{name}</p>
-                      <p className="text-[10px] font-bold text-slate-400 mt-1">{first} → {last} · {last < first ? "partial response" : "no response"}</p>
-                    </div>
-                    <div className="relative flex-1 h-24">
-                       <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
-                          <polyline 
-                            points={pts.map(p => `${pos(toMs(p.date))},${y(p.score)}`).join(' ')} 
-                            fill="none" 
-                            stroke="#6366f1" 
-                            strokeWidth="2" 
-                            vectorEffect="non-scaling-stroke"
-                          />
-                          {pts.map((p, i) => (
-                            <circle key={i} cx={pos(toMs(p.date))} cy={y(p.score)} r="4" fill="#6366f1" className="cursor-help shadow-lg" />
-                          ))}
-                       </svg>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Weight Chart */}
-              {sortedWeights.length > 0 && (() => {
-                const vals = sortedWeights.map(w => w.value);
-                const lo = Math.min(...vals);
-                const hi = Math.max(...vals);
-                const first = vals[0];
-                const last = vals[vals.length - 1];
-                const y = (v: number) => 40 - ((v - lo) / Math.max(hi - lo, 0.1)) * 30;
-                return (
-                  <div className="flex gap-4">
-                    <div className="w-48 shrink-0">
-                      <p className="text-sm font-black text-slate-800 leading-tight">Weight</p>
-                      <p className="text-[10px] font-bold text-slate-400 mt-1">{(last - first).toFixed(1)} kg over {Math.floor((rawMax - rawMin) / DAY)} days</p>
-                    </div>
-                    <div className="relative flex-1 h-24">
-                       <svg viewBox="0 0 100 40" preserveAspectRatio="none" className="absolute inset-0 w-full h-full overflow-visible">
-                          <polyline 
-                            points={sortedWeights.map(w => `${pos(toMs(w.date))},${y(w.value)}`).join(' ')} 
-                            fill="none" 
-                            stroke="#d97706" 
-                            strokeWidth="2" 
-                            vectorEffect="non-scaling-stroke"
-                          />
-                          {sortedWeights.map((w, i) => (
-                            <circle key={i} cx={pos(toMs(w.date))} cy={y(w.value)} r="4" fill="#d97706" className="cursor-help shadow-lg" />
-                          ))}
-                       </svg>
-                    </div>
-                  </div>
-                );
-              })()}
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded bg-orange-600" />
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Over 20 days</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2.5 h-2.5 rounded bg-rose-700" />
+                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">20 days or less</span>
+              </div>
             </div>
           </div>
         </div>
@@ -677,7 +637,7 @@ const PatientJourney: React.FC<{ patient: Patient }> = ({ patient }) => {
       {/* Page viewer */}
       {openDoc && (
         <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOpenDoc(null)}>
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-5xl max-h-[calc(90vh/var(--app-zoom,1))] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
               <div>
                 <p className="font-bold text-slate-800">{openDoc.hospitalName || tx('j.scannedPage')}</p>

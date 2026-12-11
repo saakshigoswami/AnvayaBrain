@@ -1,15 +1,17 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
+import TreatmentResistanceCard from './TreatmentResistanceCard';
+import SendTestCard from './SendTestCard';
 import { Patient, Session, AIInsight, Assessment, ClinicalJourneyRecord, FamilyNode, ScannedPrescription, BiomarkerRecord, PrescribedMedication, ClinicalEncounter } from '../types';
 import { MOCK_SESSIONS, MEDICATIONS_LIST, DIAGNOSES_LIST } from '../constants';
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
+import { 
+  LineChart, 
+  Line, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer, 
   ReferenceLine,
   AreaChart,
   Area,
@@ -17,14 +19,14 @@ import {
   Bar,
   Cell
 } from 'recharts';
-import {
-  Calendar,
-  ChevronRight,
-  Activity,
-  TrendingUp,
-  AlertCircle,
-  BrainCircuit,
-  Plus,
+import { 
+  Calendar, 
+  ChevronRight, 
+  Activity, 
+  TrendingUp, 
+  AlertCircle, 
+  BrainCircuit, 
+  Plus, 
   User,
   History,
   FileText,
@@ -129,15 +131,15 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
       {/* Section A: Patient Overview (Read-only) */}
       <div className="bg-white p-8 rounded-2xl border border-slate-100 shadow-sm">
         <div className="border-b border-slate-50 pb-4 mb-6 flex justify-between items-center">
-          <h3 className="text-sm font-bold text-slate-800 flex items-center">
-            <Info className="w-4 h-4 mr-2 text-indigo-600" /> Section A: Patient Overview (Read-only)
-          </h3>
-          <div className="flex items-center space-x-2">
-            <span className="text-[10px] font-black text-slate-400 uppercase">Assigned Doctor:</span>
-            <span className="px-2 py-1 bg-indigo-50 text-indigo-600 rounded text-[10px] font-black uppercase">
-              {patient.assignedDoctor}
-            </span>
-          </div>
+           <h3 className="text-sm font-bold text-slate-800 flex items-center">
+             <Info className="w-4 h-4 mr-2 text-indigo-600" /> Section A: Patient Overview (Read-only)
+           </h3>
+           <div className="flex items-center space-x-2">
+             <span className="text-[10px] font-black text-slate-400 uppercase">Assigned Doctor:</span>
+             <span className="px-2 py-1 bg-indigo-50 text-indigo-600 rounded text-[10px] font-black uppercase">
+               {patient.assignedDoctor}
+             </span>
+           </div>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
           <div>
@@ -193,10 +195,10 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className={labelClasses}>Primary Diagnosis</label>
-                <select
+                <select 
                   className={inputClasses}
                   value={encounter.primaryDiagnosis}
-                  onChange={(e) => setEncounter({ ...encounter, primaryDiagnosis: e.target.value })}
+                  onChange={(e) => setEncounter({...encounter, primaryDiagnosis: e.target.value})}
                 >
                   <option value="">Select Primary Diagnosis...</option>
                   {DIAGNOSES_LIST.map(d => <option key={d} value={d}>{d}</option>)}
@@ -204,10 +206,10 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
               </div>
               <div>
                 <label className={labelClasses}>Secondary Diagnosis (Optional)</label>
-                <select
+                <select 
                   className={inputClasses}
                   value={encounter.secondaryDiagnosis}
-                  onChange={(e) => setEncounter({ ...encounter, secondaryDiagnosis: e.target.value })}
+                  onChange={(e) => setEncounter({...encounter, secondaryDiagnosis: e.target.value})}
                 >
                   <option value="">None</option>
                   {DIAGNOSES_LIST.map(d => <option key={d} value={d}>{d}</option>)}
@@ -217,11 +219,11 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
                 <label className="flex items-center cursor-pointer group">
                   <span className="text-xs font-bold text-slate-700 mr-4">Provisional</span>
                   <div className="relative">
-                    <input
-                      type="checkbox"
-                      className="sr-only"
+                    <input 
+                      type="checkbox" 
+                      className="sr-only" 
                       checked={encounter.isConfirmed}
-                      onChange={(e) => setEncounter({ ...encounter, isConfirmed: e.target.checked })}
+                      onChange={(e) => setEncounter({...encounter, isConfirmed: e.target.checked})}
                     />
                     <div className={`block w-10 h-6 rounded-full transition-colors ${encounter.isConfirmed ? 'bg-indigo-600' : 'bg-slate-300'}`}></div>
                     <div className={`absolute left-1 top-1 bg-white w-4 h-4 rounded-full transition-transform ${encounter.isConfirmed ? 'translate-x-4' : ''}`}></div>
@@ -242,7 +244,7 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
                 <Plus className="w-4 h-4 mr-1.5" /> Add Another Medicine
               </button>
             </div>
-
+            
             {encounter.medications.length === 0 ? (
               <div className="text-center py-12 border-2 border-dashed border-slate-100 rounded-2xl">
                 <Pill className="w-10 h-10 text-slate-100 mx-auto mb-3" />
@@ -252,8 +254,8 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
               <div className="space-y-6">
                 {encounter.medications.map((med, idx) => (
                   <div key={idx} className="p-6 bg-slate-50/50 rounded-2xl border border-slate-100 relative group animate-in slide-in-from-top-2 duration-300">
-                    <button
-                      onClick={() => removeMedication(idx)}
+                    <button 
+                      onClick={() => removeMedication(idx)} 
                       className="absolute top-4 right-4 p-1.5 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-lg transition"
                       title="Remove Medication"
                     >
@@ -262,7 +264,7 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                       <div className="lg:col-span-2">
                         <label className={labelClasses}>Medicine Name (Searchable)</label>
-                        <select
+                        <select 
                           className={inputClasses}
                           value={med.name}
                           onChange={(e) => updateMedication(idx, 'name', e.target.value)}
@@ -272,16 +274,16 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
                       </div>
                       <div>
                         <label className={labelClasses}>Dosage</label>
-                        <input
-                          className={inputClasses}
-                          placeholder="e.g. 20mg / 1 tablet"
+                        <input 
+                          className={inputClasses} 
+                          placeholder="e.g. 20mg / 1 tablet" 
                           value={med.dosage}
                           onChange={(e) => updateMedication(idx, 'dosage', e.target.value)}
                         />
                       </div>
                       <div>
                         <label className={labelClasses}>Frequency</label>
-                        <select
+                        <select 
                           className={inputClasses}
                           value={med.frequency}
                           onChange={(e) => updateMedication(idx, 'frequency', e.target.value as any)}
@@ -291,16 +293,16 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
                       </div>
                       <div>
                         <label className={labelClasses}>Duration</label>
-                        <input
-                          className={inputClasses}
-                          placeholder="e.g. 15 Days"
+                        <input 
+                          className={inputClasses} 
+                          placeholder="e.g. 15 Days" 
                           value={med.duration}
                           onChange={(e) => updateMedication(idx, 'duration', e.target.value)}
                         />
                       </div>
                       <div>
                         <label className={labelClasses}>Route</label>
-                        <select
+                        <select 
                           className={inputClasses}
                           value={med.route}
                           onChange={(e) => updateMedication(idx, 'route', e.target.value as any)}
@@ -310,9 +312,9 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
                       </div>
                       <div className="md:col-span-full">
                         <label className={labelClasses}>Special Instructions (Optional)</label>
-                        <input
-                          className={inputClasses}
-                          placeholder="e.g. After meals, avoid alcohol..."
+                        <input 
+                          className={inputClasses} 
+                          placeholder="e.g. After meals, avoid alcohol..." 
                           value={med.instructions || ''}
                           onChange={(e) => updateMedication(idx, 'instructions', e.target.value)}
                         />
@@ -334,22 +336,22 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
             </h4>
             <div className="space-y-4">
               <label className="flex items-center space-x-3 cursor-pointer group">
-                <input type="checkbox" className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-indigo-500" checked={encounter.labTestsOrdered} onChange={(e) => setEncounter({ ...encounter, labTestsOrdered: e.target.checked })} />
-                <span className="text-xs font-medium text-slate-300 group-hover:text-white">Lab Tests Ordered</span>
+                 <input type="checkbox" className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-indigo-500" checked={encounter.labTestsOrdered} onChange={(e) => setEncounter({...encounter, labTestsOrdered: e.target.checked})} />
+                 <span className="text-xs font-medium text-slate-300 group-hover:text-white">Lab Tests Ordered</span>
               </label>
               <label className="flex items-center space-x-3 cursor-pointer group">
-                <input type="checkbox" className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-indigo-500" checked={encounter.supplementsPrescribed} onChange={(e) => setEncounter({ ...encounter, supplementsPrescribed: e.target.checked })} />
-                <span className="text-xs font-medium text-slate-300 group-hover:text-white">Supplements Prescribed</span>
+                 <input type="checkbox" className="w-4 h-4 rounded border-slate-700 bg-slate-800 text-indigo-500" checked={encounter.supplementsPrescribed} onChange={(e) => setEncounter({...encounter, supplementsPrescribed: e.target.checked})} />
+                 <span className="text-xs font-medium text-slate-300 group-hover:text-white">Supplements Prescribed</span>
               </label>
               <div className="pt-4">
-                <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Therapy Recommended</label>
-                <select className="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-indigo-500" value={encounter.therapyRecommended} onChange={(e) => setEncounter({ ...encounter, therapyRecommended: e.target.value })}>
-                  <option value="">None</option>
-                  <option>CBT (Cognitive Behavioral Therapy)</option>
-                  <option>DBT (Dialectical Behavioral Therapy)</option>
-                  <option>Psychodynamic Therapy</option>
-                  <option>Counselling</option>
-                </select>
+                 <label className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Therapy Recommended</label>
+                 <select className="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-indigo-500" value={encounter.therapyRecommended} onChange={(e) => setEncounter({...encounter, therapyRecommended: e.target.value})}>
+                    <option value="">None</option>
+                    <option>CBT (Cognitive Behavioral Therapy)</option>
+                    <option>DBT (Dialectical Behavioral Therapy)</option>
+                    <option>Psychodynamic Therapy</option>
+                    <option>Counselling</option>
+                 </select>
               </div>
             </div>
           </div>
@@ -359,21 +361,21 @@ const ClinicalEncounterForm: React.FC<{ patient: Patient; onFinalize: (encounter
             <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4 flex items-center">
               <Stethoscope className="w-4 h-4 mr-2 text-indigo-600" /> Section E: Clinical Notes (Doctor-only)
             </h4>
-            <textarea
+            <textarea 
               className={`${inputClasses} h-48 resize-none font-medium text-slate-700 leading-relaxed`}
               placeholder="Record observations, mental status exam, progress notes..."
               value={encounter.doctorNotes}
-              onChange={(e) => setEncounter({ ...encounter, doctorNotes: e.target.value })}
+              onChange={(e) => setEncounter({...encounter, doctorNotes: e.target.value})}
             />
           </div>
 
           <div className="flex flex-col space-y-3 sticky bottom-8">
-            <button onClick={() => onFinalize(encounter)} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-2xl shadow-indigo-100 flex items-center justify-center">
-              <ShieldCheck className="w-5 h-5 mr-2" /> Finalize Prescription
-            </button>
-            <button className="w-full py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition text-sm">
-              Save Draft
-            </button>
+             <button onClick={() => onFinalize(encounter)} className="w-full py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-2xl shadow-indigo-100 flex items-center justify-center">
+               <ShieldCheck className="w-5 h-5 mr-2" /> Finalize Prescription
+             </button>
+             <button className="w-full py-3 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold hover:bg-slate-50 transition text-sm">
+               Save Draft
+             </button>
           </div>
         </div>
       </div>
@@ -394,7 +396,7 @@ const MedicationTimeline: React.FC<MedicationTimelineProps> = ({ patient, assess
   const trials = useMemo(() => buildTrials(patient.medicationHistory), [patient.medicationHistory]);
   const visits = useMemo(() => buildVisits(patient), [patient]);
   const moodPts = useMemo(() => [...(patient.moodEntries || [])].sort((a, b) => a.date.localeCompare(b.date)), [patient.moodEntries]);
-
+  
   const allMs = useMemo(() => {
     const pts = [
       ...trials.flatMap(t => t.courses.flatMap(c => [c.startMs, c.endMs])),
@@ -417,9 +419,9 @@ const MedicationTimeline: React.FC<MedicationTimelineProps> = ({ patient, assess
     const days = span / (24 * 60 * 60 * 1000);
     const out: { ms: number; label: string; isYear: boolean }[] = [];
     const step = days <= 90 ? 1 : days <= 400 ? 2 : 4;
-
+    
     const d = new Date(minMs);
-    d.setDate(1); d.setHours(0, 0, 0, 0);
+    d.setDate(1); d.setHours(0,0,0,0);
     if (d.getTime() < minMs) d.setMonth(d.getMonth() + 1);
 
     let lastYear = -1;
@@ -427,10 +429,10 @@ const MedicationTimeline: React.FC<MedicationTimelineProps> = ({ patient, assess
       const year = d.getFullYear();
       const month = d.toLocaleDateString(locale, { month: 'short' });
       const showYear = year !== lastYear;
-      out.push({
-        ms: d.getTime(),
+      out.push({ 
+        ms: d.getTime(), 
         label: showYear ? `${month} ’${String(year).slice(2)}` : month,
-        isYear: showYear
+        isYear: showYear 
       });
       lastYear = year;
       d.setMonth(d.getMonth() + step);
@@ -544,9 +546,9 @@ const MedicationTimeline: React.FC<MedicationTimelineProps> = ({ patient, assess
             <div className="flex items-center space-x-6">
               <label className="flex items-center cursor-pointer group">
                 <div className="relative">
-                  <input
-                    type="checkbox"
-                    className="sr-only"
+                  <input 
+                    type="checkbox" 
+                    className="sr-only" 
                     checked={showOverlay}
                     onChange={(e) => setShowOverlay(e.target.checked)}
                   />
@@ -566,13 +568,13 @@ const MedicationTimeline: React.FC<MedicationTimelineProps> = ({ patient, assess
   );
 };
 
-const BiomarkerCard: React.FC<{
-  label: string,
-  icon: any,
-  data: BiomarkerRecord[],
-  unit: string,
+const BiomarkerCard: React.FC<{ 
+  label: string, 
+  icon: any, 
+  data: BiomarkerRecord[], 
+  unit: string, 
   status?: string,
-  range?: string
+  range?: string 
 }> = ({ label, icon: Icon, data, unit, status, range }) => {
   const latest = data[data.length - 1];
   if (!latest) return null;
@@ -584,8 +586,9 @@ const BiomarkerCard: React.FC<{
           <Icon className="w-4 h-4" />
         </div>
         {status && (
-          <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${status === 'low' ? 'bg-amber-50 text-amber-600' : status === 'high' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'
-            }`}>
+          <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded ${
+            status === 'low' ? 'bg-amber-50 text-amber-600' : status === 'high' ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600'
+          }`}>
             {status}
           </span>
         )}
@@ -596,7 +599,7 @@ const BiomarkerCard: React.FC<{
         <span className="text-[10px] font-bold text-slate-400">{unit}</span>
       </div>
       {range && <p className="text-[9px] text-slate-400 mt-1 font-medium">Ref: {range}</p>}
-
+      
       <div className="h-10 w-full mt-4">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data}>
@@ -621,8 +624,9 @@ const FamilyPedigree: React.FC<{ history: FamilyNode[] }> = ({ history }) => {
         )}
         {history.map((node, i) => (
           <div key={i} className="flex items-start space-x-4 p-3 rounded-xl border border-slate-50 hover:bg-slate-50 transition">
-            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${node.status === 'Diagnosed' ? 'bg-amber-100 text-amber-700' : node.status === 'Deceased' ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'
-              }`}>
+            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0 ${
+              node.status === 'Diagnosed' ? 'bg-amber-100 text-amber-700' : node.status === 'Deceased' ? 'bg-slate-100 text-slate-500' : 'bg-emerald-50 text-emerald-700'
+            }`}>
               {node.relation[0]}
             </div>
             <div className="flex-1">
@@ -660,6 +664,7 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
   const [scannedPrescriptions, setScannedPrescriptions] = useState<ScannedPrescription[]>(patient.prescriptions || []);
   const [activeTab, setActiveTab] = useState<'overview' | 'journey' | 'story' | 'documents' | 'timeline' | 'trends' | 'ai' | 'tests' | 'history' | 'encounter'>('overview');
   const [aiInsight, setAiInsight] = useState<AIInsight | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [isLoadingAI, setIsLoadingAI] = useState(false);
   const [administeringTest, setAdministeringTest] = useState<'PHQ-9' | 'GAD-7' | 'NEO-PI' | 'MDQ' | null>(null);
   const [showScanner, setShowScanner] = useState(false);
@@ -694,7 +699,7 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
       return;
     }
     setSessions(patientSessions);
-
+    
     const allAssessments = patientSessions.flatMap(s => s.assessments).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
     setAssessments(allAssessments);
   }, [patient.id]);
@@ -713,13 +718,14 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
 
   const generateAIInsights = async () => {
     setIsLoadingAI(true);
+    setAiError(null);
+    setActiveTab('ai');
     const gemini = new GeminiService();
     try {
       const insight = await gemini.analyzePatientHistory(patient, sessions, languageName);
       setAiInsight(insight);
-      setActiveTab('ai');
-    } catch (error) {
-      alert("Failed to generate AI insights.");
+    } catch (error: any) {
+      setAiError(String(error?.message ?? '') || 'The report could not be written right now.');
     } finally {
       setIsLoadingAI(false);
     }
@@ -809,21 +815,25 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
                   <ShieldCheck className="w-3 h-3 mr-1" /> ABHA: {patient.abha.abhaNumber}
                 </span>
               )}
-              <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${patient.clinicalStatus === 'In Progress' ? 'bg-amber-50 text-amber-600' :
+              <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider ${
+                patient.clinicalStatus === 'In Progress' ? 'bg-amber-50 text-amber-600' : 
                 patient.clinicalStatus === 'Under Treatment' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-50 text-slate-500'
-                }`}>{patient.clinicalStatus || 'Pending'}</span>
+              }`}>{patient.clinicalStatus || 'Pending'}</span>
             </p>
           </div>
         </div>
         <div className="flex space-x-3">
-          <button
+          <button onClick={() => setShowScanner(true)} className="flex items-center px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition font-bold text-sm border border-indigo-100 shadow-sm">
+            <ScanLine className="w-4 h-4 mr-2" /> Scan External Record
+          </button>
+          <button 
             onClick={() => setActiveTab('encounter')}
             className="flex items-center px-4 py-2 bg-white border border-slate-200 text-slate-700 rounded-lg hover:bg-slate-50 transition font-bold text-sm shadow-sm"
           >
             <Plus className="w-4 h-4 mr-2" />
             {t('pd.createRx')}
           </button>
-          <button onClick={generateAIInsights} disabled={isLoadingAI} className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition disabled:bg-indigo-300 shadow-sm">
+          <button onClick={generateAIInsights} disabled={isLoadingAI} className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition disabled:bg-indigo-300 shadow-sm font-bold text-sm">
             {isLoadingAI ? <span className="animate-spin mr-2">◌</span> : <BrainCircuit className="w-4 h-4 mr-2" />}
             {t('pd.aiEngine')}
           </button>
@@ -837,7 +847,6 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
             { id: 'journey', label: t('tab.journey'), icon: Route },
             { id: 'story', label: t('tab.story'), icon: BookOpen },
             { id: 'documents', label: t('tab.documents'), icon: FileText },
-            { id: 'history', label: t('tab.history'), icon: History },
             { id: 'tests', label: t('tab.tests'), icon: ClipboardCheck },
             { id: 'timeline', label: t('tab.timeline'), icon: Calendar },
             { id: 'trends', label: t('tab.trends'), icon: TrendingUp },
@@ -846,8 +855,9 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
             <button
               key={tab.id}
               onClick={() => { setAdministeringTest(null); setActiveTab(tab.id as any); }}
-              className={`flex items-center py-4 border-b-2 text-sm font-medium transition whitespace-nowrap ${activeTab === tab.id ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
-                }`}
+              className={`flex items-center py-4 border-b-2 text-sm font-medium transition whitespace-nowrap ${
+                activeTab === tab.id ? 'border-indigo-600 text-indigo-600' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+              }`}
             >
               <tab.icon className="w-4 h-4 mr-2" />
               {tab.label}
@@ -856,20 +866,46 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
         </div>
       </div>
 
-      <div className="p-8 overflow-y-auto flex-1">
+      <div className="px-8 py-6 overflow-y-auto flex-1">
         {administeringTest ? (
           <TestAdministration testType={administeringTest} onCancel={() => setAdministeringTest(null)} onComplete={handleTestComplete} />
         ) : (
-          <div className="max-w-7xl mx-auto">
+          <div className="w-full">
             {activeTab === 'encounter' && (
               <ClinicalEncounterForm patient={patient} onFinalize={handleFinalizeEncounter} />
             )}
             {activeTab === 'journey' && <PatientJourney patient={patient} />}
-            {activeTab === 'story' && <PatientStory patient={patient} />}
+            {activeTab === 'story' && (
+              <PatientStory
+                patient={patient}
+                extras={
+                  <>
+                    <TreatmentResistanceCard patient={patient} />
+                    {(exposureSummary || longestTrial) && (
+                      <div className="bg-white rounded-3xl border border-slate-100 clinical-shadow p-5">
+                        <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-3">{t('st.glance.title' as any)}</h4>
+                        <dl className="space-y-2.5 text-[13px]">
+                          {exposureSummary && (
+                            <div className="flex justify-between gap-3"><dt className="text-slate-600">{t('st.glance.years' as any)}</dt><dd className="font-black text-slate-900 tabular-nums">{exposureSummary.years}</dd></div>
+                          )}
+                          <div className="flex justify-between gap-3"><dt className="text-slate-600">{t('st.glance.molecules' as any)}</dt><dd className="font-black text-slate-900 tabular-nums">{historyTrials.length}</dd></div>
+                          {longestTrial && (
+                            <div className="flex justify-between gap-3"><dt className="text-slate-600">{t('st.glance.longest' as any)}</dt><dd className="font-black text-slate-900 text-right">{longestTrial.name}<span className="block text-[11px] font-medium text-slate-500">{longestTrial.durationKnown ? `${longestTrial.days} days` : 'duration not stated'}</span></dd></div>
+                          )}
+                        </dl>
+                      </div>
+                    )}
+                    {(patient.familyHistory?.length ?? 0) > 0 && <FamilyPedigree history={patient.familyHistory || []} />}
+                  </>
+                }
+              />
+            )}
             {activeTab === 'documents' && <PatientDocuments patient={patient} />}
             {activeTab === 'overview' && (
               <div className="space-y-8 animate-in fade-in duration-300">
                 <MedicationTimeline patient={patient} assessments={assessments} />
+
+                <TreatmentResistanceCard patient={patient} />
 
                 <section>
                   <h3 className="text-sm font-black text-slate-400 uppercase tracking-widest mb-6 flex items-center">
@@ -913,160 +949,9 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
               </div>
             )}
 
-            {activeTab === 'history' && (
-              <div className="space-y-10 animate-in fade-in duration-300">
-                <div className="flex justify-between items-center">
-                  <h3 className="text-xl font-bold text-slate-800 flex items-center">
-                    <History className="w-5 h-5 mr-3 text-indigo-600" /> Longitudinal Clinical Journey
-                  </h3>
-                  <button onClick={() => setShowScanner(true)} className="flex items-center px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl hover:bg-indigo-100 transition font-bold border border-indigo-100 shadow-sm">
-                    <ScanLine className="w-4 h-4 mr-2" /> Scan External Record
-                  </button>
-                </div>
-
-                {exposureSummary && (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-indigo-900 text-white p-6 rounded-2xl shadow-xl flex items-center justify-between">
-                      <div>
-                        <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest">Medication Tenure</p>
-                        <p className="text-2xl font-black mt-1">{exposureSummary.years} <span className="text-xs font-medium">Years Active</span></p>
-                      </div>
-                      <Clock className="w-10 h-10 text-indigo-600 opacity-50" />
-                    </div>
-                    <div className="bg-white p-6 rounded-2xl border border-slate-100 clinical-shadow flex items-center justify-between">
-                      <div>
-                        {exposureSummary.switches > 0 || historyTrials.length === 0 ? (
-                          <>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Medication Switches</p>
-                            <p className="text-2xl font-black text-slate-800 mt-1">{exposureSummary.switches} <span className="text-xs font-medium text-slate-400">Recorded</span></p>
-                          </>
-                        ) : (
-                          <>
-                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Medicines on Record</p>
-                            <p className="text-2xl font-black text-slate-800 mt-1">{historyTrials.length} <span className="text-xs font-medium text-slate-400">distinct molecules</span></p>
-                          </>
-                        )}
-                      </div>
-                      <ArrowRightLeft className="w-10 h-10 text-slate-100" />
-                    </div>
-                    {longestTrial && (
-                      <div className="bg-white p-6 rounded-2xl border border-slate-100 clinical-shadow flex items-center justify-between">
-                        <div>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Longest Medicine Trial</p>
-                          <p className="text-2xl font-black text-slate-800 mt-1">
-                            {longestTrial.name}{' '}
-                            <span className="text-xs font-medium text-slate-400">
-                              {longestTrial.durationKnown ? `${longestTrial.days} days` : 'duration not stated'}
-                            </span>
-                          </p>
-                        </div>
-                        <Pill className="w-10 h-10 text-slate-100" />
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
-                  <div className="lg:col-span-2 space-y-12">
-                    <section>
-                      <h4 className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-8 flex items-center">
-                        <Calendar className="w-3 h-3 mr-2" /> Historical Timeline Records
-                      </h4>
-                      <div className="relative pl-10 space-y-12">
-                        <div className="absolute left-[15px] top-3 bottom-10 w-0.5 bg-slate-200 border-l-2 border-dotted" />
-
-                        {patient.clinicalJourney?.map((record, i) => (
-                          <div key={i} className="relative">
-                            <div className="absolute -left-[34px] top-1.5 w-6 h-6 rounded-full bg-white border-4 border-indigo-600 shadow-sm z-10 flex items-center justify-center">
-                              <span className="text-[8px] font-black">{new Date(record.date).getFullYear().toString().slice(-2)}</span>
-                            </div>
-                            <div className="bg-white p-8 rounded-2xl border border-slate-100 clinical-shadow hover:border-indigo-200 transition group">
-                              <div className="flex justify-between items-start mb-6">
-                                <div>
-                                  <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{record.date} {record.endDate ? `— ${record.endDate}` : '— Present'}</span>
-                                  <h4 className="font-black text-slate-800 text-lg mt-1">{record.facility}</h4>
-                                  <p className="text-xs text-slate-500 font-bold flex items-center mt-1">
-                                    <Stethoscope className="w-3 h-3 mr-1 text-slate-300" /> {record.clinician}
-                                  </p>
-                                </div>
-                                <div className="bg-indigo-50/50 px-4 py-2 rounded-xl text-center border border-indigo-100/30">
-                                  <p className="text-[8px] font-black text-indigo-400 uppercase">Outcome</p>
-                                  <p className="text-xs font-black text-indigo-700">{record.outcome || 'Review'}</p>
-                                </div>
-                              </div>
-
-                              <div className="bg-slate-50 p-4 rounded-xl border border-slate-100/50 mb-6">
-                                <p className="text-xs text-slate-600 leading-relaxed italic">"{record.reasonForVisit}"</p>
-                              </div>
-
-                              {record.medicationChanges && record.medicationChanges.length > 0 && (
-                                <div className="mb-6 space-y-2">
-                                  {record.medicationChanges.map((change, ci) => (
-                                    <div key={ci} className="flex items-center text-[10px] font-bold text-amber-600 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-100/50">
-                                      <Zap className="w-3 h-3 mr-2" /> {change}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-
-                              {!record.prescribedMedications?.length && (() => {
-                                // Seeded and scanned records hold medicines per encounter: show those that fall in this stay.
-                                const from = new Date(record.date).getTime();
-                                const to = record.endDate ? new Date(record.endDate).getTime() : Infinity;
-                                const seen = new Set<string>();
-                                const inStay = (patient.medicationHistory ?? []).filter(m => {
-                                  const t = new Date(m.date).getTime();
-                                  const key = `${m.name}|${m.dosage}`;
-                                  if (t < from || t > to || seen.has(key)) return false;
-                                  seen.add(key);
-                                  return true;
-                                });
-                                if (!inStay.length) return null;
-                                return (
-                                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    {inStay.map((m, midx) => (
-                                      <div key={midx} className="flex items-center p-2.5 bg-white rounded-xl border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
-                                        <div className="w-6 h-6 bg-indigo-50 rounded-lg flex items-center justify-center mr-3 shrink-0">
-                                          <Pill className="w-3.5 h-3.5 text-indigo-600" />
-                                        </div>
-                                        <span>
-                                          {m.name} {m.dosage} {m.frequency}{m.durationText ? ` · ${m.durationText}` : ''}
-                                          {genericOf(m) && genericOf(m)!.toLowerCase() !== m.name.toLowerCase() && <span className="block text-[10px] font-medium text-slate-400">{genericOf(m)}</span>}
-                                        </span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                );
-                              })()}
-
-                              {record.prescribedMedications && (
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                  {record.prescribedMedications.map((med, midx) => (
-                                    <div key={midx} className="flex items-center p-2.5 bg-white rounded-xl border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
-                                      <div className="w-6 h-6 bg-indigo-50 rounded-lg flex items-center justify-center mr-3">
-                                        <Pill className="w-3.5 h-3.5 text-indigo-600" />
-                                      </div>
-                                      {med}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </section>
-                  </div>
-
-                  <aside className="space-y-8">
-                    <FamilyPedigree history={patient.familyHistory || []} />
-                  </aside>
-                </div>
-              </div>
-            )}
-
             {activeTab === 'tests' && (
               <div className="space-y-8 animate-in fade-in duration-300">
+                <SendTestCard patientId={patient.id} />
                 <div className="flex justify-between items-center">
                   <h3 className="text-xl font-bold text-slate-800">Clinical Assessment History</h3>
                   <div className="flex flex-wrap gap-3">
@@ -1115,7 +1000,7 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
               <div className="max-w-4xl mx-auto py-6 animate-in fade-in duration-300">
                 <div className="relative pl-8 space-y-12">
                   <div className="absolute left-[11px] top-0 bottom-0 w-0.5 bg-slate-200" />
-                  {[...sessions].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((session, idx) => (
+                  {[...sessions].sort((a,b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map((session, idx) => (
                     <div key={idx} className="relative">
                       <div className="absolute -left-[30px] top-1 w-5 h-5 rounded-full bg-indigo-600 border-4 border-white shadow-sm z-10" />
                       <div className="bg-white p-6 rounded-xl border border-slate-100 clinical-shadow">
@@ -1125,9 +1010,10 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
                             <h4 className="text-lg font-bold text-slate-800">Clinical Session</h4>
                             <p className="text-xs text-slate-500 mt-1">Conducted by {session.clinicianName}</p>
                           </div>
-                          <div className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase h-fit ${session.status === 'improving' ? 'bg-emerald-50 text-emerald-600' :
+                          <div className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase h-fit ${
+                            session.status === 'improving' ? 'bg-emerald-50 text-emerald-600' : 
                             session.status === 'worsening' ? 'bg-rose-50 text-rose-600' : 'bg-slate-100 text-slate-500'
-                            }`}>
+                          }`}>
                             {session.status === 'unknown' ? 'Not rated' : session.status}
                           </div>
                         </div>
@@ -1153,8 +1039,8 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={phq9Data}>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                          <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                          <YAxis domain={[0, 27]} axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                          <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10}} />
+                          <YAxis domain={[0, 27]} axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10}} />
                           <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
                           <Line type="monotone" dataKey="score" stroke="#4f46e5" strokeWidth={3} dot={{ r: 6, fill: '#4f46e5', strokeWidth: 2, stroke: '#fff' }} />
                           <ReferenceLine y={10} stroke="#f59e0b" strokeDasharray="3 3" label={{ value: 'Moderate', fill: '#f59e0b', fontSize: 10 }} />
@@ -1168,8 +1054,8 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
                       <ResponsiveContainer width="100%" height="100%">
                         <LineChart data={gad7Data}>
                           <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                          <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                          <YAxis domain={[0, 21]} axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                          <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10}} />
+                          <YAxis domain={[0, 21]} axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10}} />
                           <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
                           <Line type="monotone" dataKey="score" stroke="#10b981" strokeWidth={3} dot={{ r: 6, fill: '#10b981', strokeWidth: 2, stroke: '#fff' }} />
                           <ReferenceLine y={10} stroke="#f59e0b" strokeDasharray="3 3" label={{ value: 'Moderate', fill: '#f59e0b', fontSize: 10 }} />
@@ -1193,8 +1079,8 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
                         <ResponsiveContainer width="100%" height="100%">
                           <LineChart data={data}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                            <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
-                            <YAxis axisLine={false} tickLine={false} tick={{ fill: '#94a3b8', fontSize: 10 }} />
+                            <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10}} />
+                            <YAxis axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 10}} />
                             <Tooltip contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)' }} />
                             <Line type="monotone" dataKey="score" stroke="#6366f1" strokeWidth={3} dot={{ r: 5, fill: '#6366f1', strokeWidth: 2, stroke: '#fff' }} />
                           </LineChart>
@@ -1214,225 +1100,228 @@ const PatientDetail: React.FC<PatientDetailProps> = ({ patient, onBack, onUpdate
                 {!aiInsight ? (
                   <div className="bg-white p-16 rounded-3xl border border-slate-100 clinical-shadow text-center">
                     <div className="w-20 h-20 bg-indigo-50 rounded-2xl flex items-center justify-center mx-auto mb-8">
-                      <BrainCircuit className="w-10 h-10 text-indigo-600" />
+                       <BrainCircuit className="w-10 h-10 text-indigo-600" />
                     </div>
                     <h3 className="text-2xl font-bold text-slate-800 mb-3 tracking-tight">Generate Clinical Intelligence Report</h3>
-                    <p className="text-slate-500 max-w-md mx-auto mb-10 leading-relaxed">Synthesize years of longitudinal history, pharmacological exposure, and symptom trends into a structured decision-support summary.</p>
-                    <button onClick={generateAIInsights} className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-2xl shadow-indigo-100 flex items-center mx-auto">
-                      {isLoadingAI ? <span className="animate-spin mr-3">◌</span> : <Zap className="w-5 h-5 mr-3" />}
-                      Initiate Longitudinal Analysis
+                    <p className="text-slate-500 max-w-md mx-auto mb-4 leading-relaxed">Synthesize years of longitudinal history, pharmacological exposure, and symptom trends into a structured decision-support summary.</p>
+                    <p className="text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-xl max-w-lg mx-auto mb-8 px-4 py-2.5 leading-relaxed">
+                      Gemini receives a de-identified record only: a pseudo-ID, age band and sex, and visits, medicines, scale scores and measurements as "day N". No name, date of birth, UHID, hospital name or calendar dates.
+                    </p>
+                    {aiError && (
+                      <p className="text-sm text-rose-700 bg-rose-50 border border-rose-100 rounded-xl max-w-lg mx-auto mb-6 px-4 py-3" role="alert">
+                        The report could not be written: {aiError} You can try again.
+                      </p>
+                    )}
+                    <button onClick={generateAIInsights} disabled={isLoadingAI} className="px-10 py-4 bg-indigo-600 text-white rounded-2xl font-bold hover:bg-indigo-700 transition shadow-2xl shadow-indigo-100 flex items-center mx-auto">
+                       {isLoadingAI ? <span className="animate-spin mr-3">◌</span> : <Zap className="w-5 h-5 mr-3" />}
+                       Initiate Longitudinal Analysis
                     </button>
                   </div>
                 ) : (
                   <div className="bg-white rounded-[2rem] border border-slate-100 clinical-shadow overflow-hidden">
                     <div className="bg-slate-900 p-10 text-white flex justify-between items-start">
-                      <div>
-                        <div className="flex items-center space-x-3 mb-2 text-indigo-400">
-                          <ShieldCheck className="w-5 h-5" />
-                          <span className="text-[10px] font-black uppercase tracking-[0.2em]">Clinical Decision Support Profile</span>
-                        </div>
-                        <h2 className="text-3xl font-black tracking-tight mb-2">Longitudinal Intelligence Report</h2>
-                        <div className="flex items-center space-x-6 text-slate-400 text-sm">
-                          <p className="flex items-center"><User className="w-4 h-4 mr-2" /> {patient.name}</p>
-                          <p className="flex items-center"><Calendar className="w-4 h-4 mr-2" /> Generated: {new Date().toLocaleDateString()}</p>
-                          <p className="flex items-center"><Info className="w-4 h-4 mr-2" /> ID: AM-{patient.id.toUpperCase()}</p>
-                        </div>
-                      </div>
-                      <button className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition text-white">
-                        <Printer className="w-5 h-5" />
-                      </button>
+                       <div>
+                         <div className="flex items-center space-x-3 mb-2 text-indigo-400">
+                            <ShieldCheck className="w-5 h-5" />
+                            <span className="text-[10px] font-black uppercase tracking-[0.2em]">Clinical Decision Support Profile</span>
+                         </div>
+                         <h2 className="text-3xl font-black tracking-tight mb-2">Longitudinal Intelligence Report</h2>
+                         <div className="flex items-center space-x-6 text-slate-400 text-sm">
+                            <p className="flex items-center"><User className="w-4 h-4 mr-2" /> {patient.name}</p>
+                            <p className="flex items-center"><Calendar className="w-4 h-4 mr-2" /> Generated: {new Date().toLocaleDateString()}</p>
+                            <p className="flex items-center"><Info className="w-4 h-4 mr-2" /> ID: AM-{patient.id.toUpperCase()}</p>
+                         </div>
+                       </div>
+                       <button className="p-3 bg-white/10 hover:bg-white/20 rounded-xl transition text-white">
+                         <Printer className="w-5 h-5" />
+                       </button>
                     </div>
 
                     <div className="p-10 space-y-12">
                       <section>
-                        <div className="flex items-center space-x-3 mb-6">
-                          <FileText className="w-5 h-5 text-indigo-600" />
-                          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Executive Clinical Summary</h3>
-                        </div>
-                        <div className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 leading-relaxed text-slate-700 font-medium">
-                          <p className="text-lg text-slate-900 mb-6">{aiInsight.summary}</p>
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-slate-100">
-                            <div>
-                              <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Primary Clinical Focus</p>
-                              <p className="text-sm font-bold text-slate-800">{patient.diagnosis || 'Diagnosis Pending Review'}</p>
+                         <div className="flex items-center space-x-3 mb-6">
+                            <FileText className="w-5 h-5 text-indigo-600" />
+                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Executive Clinical Summary</h3>
+                         </div>
+                         <div className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 leading-relaxed text-slate-700 font-medium">
+                            <p className="text-lg text-slate-900 mb-6">{aiInsight.summary}</p>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-slate-100">
+                               <div>
+                                  <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Primary Clinical Focus</p>
+                                  <p className="text-sm font-bold text-slate-800">{patient.diagnosis || 'Diagnosis Pending Review'}</p>
+                               </div>
+                               <div>
+                                  <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Trajectory Estimate</p>
+                                  <p className="text-sm font-bold text-emerald-600 flex items-center">
+                                     <TrendingUp className="w-4 h-4 mr-2" /> Improving Stability
+                                  </p>
+                               </div>
                             </div>
-                            <div>
-                              <p className="text-[10px] font-black text-slate-400 uppercase mb-2">Trajectory Estimate</p>
-                              <p className="text-sm font-bold text-emerald-600 flex items-center">
-                                <TrendingUp className="w-4 h-4 mr-2" /> Improving Stability
-                              </p>
-                            </div>
-                          </div>
-                        </div>
+                         </div>
                       </section>
 
                       <section>
-                        <div className="flex items-center space-x-3 mb-6">
-                          <Activity className="w-5 h-5 text-indigo-600" />
-                          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Longitudinal Symptom Trajectory</h3>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                          <div className="bg-white rounded-3xl border border-slate-100 p-6">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-6 tracking-tighter">PHQ-9 (Depression Inventory)</p>
-                            <div className="h-40 w-full mb-6">
-                              <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart data={phq9Data}>
-                                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                  <XAxis dataKey="date" hide />
-                                  <YAxis hide domain={[0, 27]} />
-                                  <Area type="monotone" dataKey="score" stroke="#4f46e5" fill="#f5f3ff" strokeWidth={2} />
-                                  {medicationChangePoints.map((point, pi) => (
-                                    <ReferenceLine key={pi} x={point.date} stroke="#f59e0b" strokeDasharray="3 3" />
-                                  ))}
-                                </AreaChart>
-                              </ResponsiveContainer>
+                         <div className="flex items-center space-x-3 mb-6">
+                            <Activity className="w-5 h-5 text-indigo-600" />
+                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Longitudinal Symptom Trajectory</h3>
+                         </div>
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                            <div className="bg-white rounded-3xl border border-slate-100 p-6">
+                               <p className="text-[10px] font-black text-slate-400 uppercase mb-6 tracking-tighter">PHQ-9 (Depression Inventory)</p>
+                               <div className="h-40 w-full mb-6">
+                                  <ResponsiveContainer width="100%" height="100%">
+                                     <AreaChart data={phq9Data}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                        <XAxis dataKey="date" hide />
+                                        <YAxis hide domain={[0, 27]} />
+                                        <Area type="monotone" dataKey="score" stroke="#4f46e5" fill="#f5f3ff" strokeWidth={2} />
+                                        {medicationChangePoints.map((point, pi) => (
+                                           <ReferenceLine key={pi} x={point.date} stroke="#f59e0b" strokeDasharray="3 3" />
+                                        ))}
+                                     </AreaChart>
+                                  </ResponsiveContainer>
+                               </div>
+                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                  <p className="text-[10px] text-slate-500 italic leading-relaxed">Observed correlation between pharmacological adjustments and score delta in Q4 2023.</p>
+                               </div>
                             </div>
-                            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                              <p className="text-[10px] text-slate-500 italic leading-relaxed">Observed correlation between pharmacological adjustments and score delta in Q4 2023.</p>
+                            <div className="bg-white rounded-3xl border border-slate-100 p-6">
+                               <p className="text-[10px] font-black text-slate-400 uppercase mb-6 tracking-tighter">GAD-7 (Anxiety Inventory)</p>
+                               <div className="h-40 w-full mb-6">
+                                  <ResponsiveContainer width="100%" height="100%">
+                                     <AreaChart data={gad7Data}>
+                                        <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                                        <XAxis dataKey="date" hide />
+                                        <YAxis hide domain={[0, 21]} />
+                                        <Area type="monotone" dataKey="score" stroke="#10b981" fill="#ecfdf5" strokeWidth={2} />
+                                     </AreaChart>
+                                  </ResponsiveContainer>
+                               </div>
+                               <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                  <p className="text-[10px] text-slate-500 italic leading-relaxed">Secondary anxiety symptoms remaining stable under current therapeutic regimen.</p>
+                               </div>
                             </div>
-                          </div>
-                          <div className="bg-white rounded-3xl border border-slate-100 p-6">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-6 tracking-tighter">GAD-7 (Anxiety Inventory)</p>
-                            <div className="h-40 w-full mb-6">
-                              <ResponsiveContainer width="100%" height="100%">
-                                <AreaChart data={gad7Data}>
-                                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                  <XAxis dataKey="date" hide />
-                                  <YAxis hide domain={[0, 21]} />
-                                  <Area type="monotone" dataKey="score" stroke="#10b981" fill="#ecfdf5" strokeWidth={2} />
-                                </AreaChart>
-                              </ResponsiveContainer>
-                            </div>
-                            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                              <p className="text-[10px] text-slate-500 italic leading-relaxed">Secondary anxiety symptoms remaining stable under current therapeutic regimen.</p>
-                            </div>
-                          </div>
-                        </div>
+                         </div>
                       </section>
 
                       <section>
-                        <div className="flex items-center space-x-3 mb-6">
-                          <Pill className="w-5 h-5 text-indigo-600" />
-                          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Treatment & Pharmacological Intelligence</h3>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                          <div className="bg-white p-6 rounded-3xl border border-slate-100">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-3">Therapeutic Exposure</p>
-                            <div className="flex items-baseline space-x-2">
-                              <span className="text-2xl font-black text-slate-800">{exposureSummary?.years || 'N/A'}</span>
-                              <span className="text-xs font-bold text-slate-500">Years</span>
+                         <div className="flex items-center space-x-3 mb-6">
+                            <Pill className="w-5 h-5 text-indigo-600" />
+                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Treatment & Pharmacological Intelligence</h3>
+                         </div>
+                         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            <div className="bg-white p-6 rounded-3xl border border-slate-100">
+                               <p className="text-[10px] font-black text-slate-400 uppercase mb-3">Therapeutic Exposure</p>
+                               <div className="flex items-baseline space-x-2">
+                                  <span className="text-2xl font-black text-slate-800">{exposureSummary?.years || 'N/A'}</span>
+                                  <span className="text-xs font-bold text-slate-500">Years</span>
+                               </div>
+                               <p className="text-[10px] text-slate-400 mt-2">Continuous managed psychiatric care since initial diagnosis.</p>
                             </div>
-                            <p className="text-[10px] text-slate-400 mt-2">Continuous managed psychiatric care since initial diagnosis.</p>
-                          </div>
-                          <div className="bg-white p-6 rounded-3xl border border-slate-100">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-3">Switch/Augmentation Pattern</p>
-                            <div className="flex items-baseline space-x-2">
-                              <span className="text-2xl font-black text-slate-800">{exposureSummary?.switches || '0'}</span>
-                              <span className="text-xs font-bold text-slate-500">Events</span>
+                            <div className="bg-white p-6 rounded-3xl border border-slate-100">
+                               <p className="text-[10px] font-black text-slate-400 uppercase mb-3">Switch/Augmentation Pattern</p>
+                               <div className="flex items-baseline space-x-2">
+                                  <span className="text-2xl font-black text-slate-800">{exposureSummary?.switches || '0'}</span>
+                                  <span className="text-xs font-bold text-slate-500">Events</span>
+                               </div>
+                               <p className="text-[10px] text-slate-400 mt-2">Moderate switching frequency indicates trial for optimal efficacy.</p>
                             </div>
-                            <p className="text-[10px] text-slate-400 mt-2">Moderate switching frequency indicates trial for optimal efficacy.</p>
-                          </div>
-                          <div className="bg-white p-6 rounded-3xl border border-slate-100">
-                            <p className="text-[10px] font-black text-slate-400 uppercase mb-3">Current Regimen Stability</p>
-                            <div className="flex items-center space-x-2">
-                              <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                              <span className="text-sm font-bold text-slate-800">Established</span>
+                            <div className="bg-white p-6 rounded-3xl border border-slate-100">
+                               <p className="text-[10px] font-black text-slate-400 uppercase mb-3">Current Regimen Stability</p>
+                               <div className="flex items-center space-x-2">
+                                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                                  <span className="text-sm font-bold text-slate-800">Established</span>
+                               </div>
+                               <p className="text-[10px] text-slate-400 mt-2">No adjustments in last 6 months. Inferred high adherence.</p>
                             </div>
-                            <p className="text-[10px] text-slate-400 mt-2">No adjustments in last 6 months. Inferred high adherence.</p>
-                          </div>
-                        </div>
-                        <div className="mt-8 p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                          <p className="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-tighter">Pharmacological Pattern Analysis</p>
-                          <p className="text-sm text-slate-700 leading-relaxed italic">"{aiInsight.trendAnalysis}"</p>
-                        </div>
+                         </div>
+                         <div className="mt-8 p-6 bg-slate-50 rounded-3xl border border-slate-100">
+                            <p className="text-[10px] font-black text-slate-400 uppercase mb-3 tracking-tighter">Pharmacological Pattern Analysis</p>
+                            <p className="text-sm text-slate-700 leading-relaxed italic">"{aiInsight.trendAnalysis}"</p>
+                         </div>
                       </section>
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-                        <section>
-                          <div className="flex items-center space-x-3 mb-6">
-                            <Dna className="w-5 h-5 text-indigo-600" />
-                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Family & Risk Context</h3>
-                          </div>
-                          <div className="bg-white rounded-3xl border border-slate-100 p-8 space-y-4">
-                            {patient.familyHistory && patient.familyHistory.length > 0 ? (
-                              <ul className="space-y-3">
-                                {patient.familyHistory.filter(f => f.status === 'Diagnosed').map((f, i) => (
-                                  <li key={i} className="flex items-start text-sm">
-                                    <div className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-2 mr-3 shrink-0" />
-                                    <span className="text-slate-700 font-medium">Significant psychiatric history in <b>{f.relation}</b> ({f.condition})</span>
-                                  </li>
-                                ))}
-                              </ul>
-                            ) : (
-                              <p className="text-sm text-slate-500 italic">No significant familial burden reported.</p>
-                            )}
-                          </div>
-                        </section>
+                         <section>
+                            <div className="flex items-center space-x-3 mb-6">
+                               <Dna className="w-5 h-5 text-indigo-600" />
+                               <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Family & Risk Context</h3>
+                            </div>
+                            <div className="bg-white rounded-3xl border border-slate-100 p-8 space-y-4">
+                               {patient.familyHistory && patient.familyHistory.length > 0 ? (
+                                  <ul className="space-y-3">
+                                     {patient.familyHistory.filter(f => f.status === 'Diagnosed').map((f, i) => (
+                                        <li key={i} className="flex items-start text-sm">
+                                           <div className="w-1.5 h-1.5 rounded-full bg-slate-300 mt-2 mr-3 shrink-0" />
+                                           <span className="text-slate-700 font-medium">Significant psychiatric history in <b>{f.relation}</b> ({f.condition})</span>
+                                        </li>
+                                     ))}
+                                  </ul>
+                               ) : (
+                                  <p className="text-sm text-slate-500 italic">No significant familial burden reported.</p>
+                               )}
+                            </div>
+                         </section>
 
-                        <section>
-                          <div className="flex items-center space-x-3 mb-6">
-                            <StethoscopeIcon className="w-5 h-5 text-indigo-600" />
-                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Physiological Comorbid Factors</h3>
-                          </div>
-                          <div className="bg-white rounded-3xl border border-slate-100 p-8 space-y-6">
-                            {patient.medicalHistory && patient.medicalHistory.length > 0 ? (
-                              <div className="space-y-4">
-                                {patient.medicalHistory.map((m, i) => (
-                                  <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
-                                    <span className="text-sm font-bold text-slate-800">{m.name}</span>
-                                    <span className="text-[10px] font-black text-slate-400 uppercase">Active Chronic</span>
+                         <section>
+                            <div className="flex items-center space-x-3 mb-6">
+                               <StethoscopeIcon className="w-5 h-5 text-indigo-600" />
+                               <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Physiological Comorbid Factors</h3>
+                            </div>
+                            <div className="bg-white rounded-3xl border border-slate-100 p-8 space-y-6">
+                               {patient.medicalHistory && patient.medicalHistory.length > 0 ? (
+                                  <div className="space-y-4">
+                                     {patient.medicalHistory.map((m, i) => (
+                                        <div key={i} className="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                                           <span className="text-sm font-bold text-slate-800">{m.name}</span>
+                                           <span className="text-[10px] font-black text-slate-400 uppercase">Active Chronic</span>
+                                        </div>
+                                     ))}
                                   </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <p className="text-sm text-slate-500 italic">No physiological comorbidities recorded.</p>
-                            )}
-                          </div>
-                        </section>
+                               ) : (
+                                  <p className="text-sm text-slate-500 italic">No physiological comorbidities recorded.</p>
+                               )}
+                            </div>
+                         </section>
                       </div>
 
                       <section>
-                        <div className="flex items-center space-x-3 mb-6">
-                          <AlertCircle className="w-5 h-5 text-rose-500" />
-                          <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Active Clinical Watchpoints</h3>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {aiInsight.clinicalFlags.map((flag, idx) => (
-                            <div key={idx} className="flex items-center p-5 bg-rose-50/50 rounded-2xl border border-rose-100">
-                              <div className="w-2 h-2 rounded-full bg-rose-500 mr-4 shadow-sm" />
-                              <div>
-                                <p className="text-sm font-bold text-rose-900">{flag}</p>
-                                <p className="text-[10px] text-rose-700 mt-1">Longitudinal marker detected in clinical trajectory.</p>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
+                         <div className="flex items-center space-x-3 mb-6">
+                            <AlertCircle className="w-5 h-5 text-rose-500" />
+                            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Active Clinical Watchpoints</h3>
+                         </div>
+                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {aiInsight.clinicalFlags.map((flag, idx) => (
+                               <div key={idx} className="flex items-center p-5 bg-rose-50/50 rounded-2xl border border-rose-100">
+                                  <div className="w-2 h-2 rounded-full bg-rose-500 mr-4 shadow-sm" />
+                                  <div>
+                                     <p className="text-sm font-bold text-rose-900">{flag}</p>
+                                     <p className="text-[10px] text-rose-700 mt-1">Longitudinal marker detected in clinical trajectory.</p>
+                                  </div>
+                               </div>
+                            ))}
+                         </div>
                       </section>
 
                       <div className="pt-12 border-t border-slate-100">
-                        <div className="bg-slate-50 rounded-3xl p-8 border border-slate-200">
-                          <div className="flex items-center justify-between mb-6">
-                            <div className="flex items-center space-x-3">
-                              <BrainCircuit className="w-5 h-5 text-slate-400" />
-                              <span className="text-xs font-black text-slate-400 uppercase tracking-widest">Report Quality & Confidence</span>
+                         <div className="bg-slate-50 rounded-3xl p-8 border border-slate-200">
+                            <div className="flex items-center justify-between mb-6">
+                               <div className="flex items-center space-x-3">
+                                  <BrainCircuit className="w-5 h-5 text-slate-400" />
+                                  <span className="text-xs font-black text-slate-400 uppercase tracking-widest">How this report was made</span>
+                               </div>
+                               <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-3 py-1">Written by Gemini from de-identified records · review before use</span>
                             </div>
-                            <div className="flex items-center space-x-2">
-                              <div className="w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
-                                <div className="h-full bg-indigo-500 rounded-full" style={{ width: `${aiInsight.confidence * 100}%` }} />
-                              </div>
-                              <span className="text-xs font-bold text-slate-800">{Math.round(aiInsight.confidence * 100)}% Confidence</span>
+                            <div className="flex items-start space-x-4 text-xs text-slate-500 leading-relaxed">
+                               <Info className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
+                               <div className="space-y-3">
+                                  <p>Gemini wrote this from the de-identified record only (pseudo-ID, age band, and visits, medicines, scale scores and measurements as "day N"). It was told to use only those facts and to say "not recorded" rather than guess. Check every statement against the record before acting on it.</p>
+                                  <p className="font-black text-slate-800 bg-white p-3 border border-slate-100 rounded-xl">
+                                     IMPORTANT: This report reflects patterns for decision support only. It is not a diagnosis and does not replace professional clinical judgment.
+                                  </p>
+                               </div>
                             </div>
-                          </div>
-                          <div className="flex items-start space-x-4 text-xs text-slate-500 leading-relaxed">
-                            <Info className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
-                            <div className="space-y-3">
-                              <p>This report is synthesized from longitudinal history and assessments. Confidence is determined by data density and temporal consistency.</p>
-                              <p className="font-black text-slate-800 bg-white p-3 border border-slate-100 rounded-xl">
-                                IMPORTANT: This report reflects patterns for decision support only. It is not a diagnosis and does not replace professional clinical judgment.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
+                         </div>
                       </div>
                     </div>
                   </div>

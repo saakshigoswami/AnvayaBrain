@@ -249,7 +249,7 @@ const PatientDocuments: React.FC<{ patient: Patient }> = ({ patient }) => {
 
       {open && (
         <div className="fixed inset-0 z-[100] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setOpenIndex(null)}>
-          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[92vh] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
+          <div className="bg-white rounded-3xl shadow-2xl w-full max-w-6xl max-h-[calc(92vh/var(--app-zoom,1))] overflow-hidden flex flex-col" onClick={e => e.stopPropagation()}>
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <p className="font-bold text-slate-800 truncate">{docLabel(docType(open))} · {open.hospitalName || 'Facility not recorded'}</p>

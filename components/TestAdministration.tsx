@@ -55,7 +55,7 @@ const TestAdministration: React.FC<TestAdministrationProps> = ({ testType, onCom
       </div>
 
       {/* Questions */}
-      <div className="p-8 space-y-10 max-h-[65vh] overflow-y-auto">
+      <div className="p-8 space-y-10 max-h-[calc(65vh/var(--app-zoom,1))] overflow-y-auto">
         <div className="bg-indigo-50 p-5 rounded-xl flex items-start space-x-4 text-indigo-700 text-sm border border-indigo-100">
           <Info className="w-5 h-5 mt-0.5 shrink-0" />
           <div className="space-y-1">

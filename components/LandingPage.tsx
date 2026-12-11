@@ -143,10 +143,10 @@ function LandingPage({ onExplore, onPatient }: LandingPageProps) {
       <nav className={`absolute top-0 inset-x-0 z-50 px-6 sm:px-12 py-4 flex flex-wrap gap-y-3 justify-between items-center border-b border-slate-100 transition-all duration-700 transform ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-full opacity-0'}`}>
         <div className="flex items-center space-x-4">
           <div className="relative group cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-            <img src={arogyamanasLogo} alt="Eklavya Bharat" className="w-10 h-10 object-contain rounded-xl shadow-sm transition-transform group-hover:scale-110" />
+            <img src={arogyamanasLogo} alt="Anvaya Brain" className="w-10 h-10 object-contain rounded-xl shadow-sm transition-transform group-hover:scale-110" />
             <div className="absolute -inset-2 bg-indigo-500/10 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity"></div>
           </div>
-          <span className="text-xl font-black text-slate-800 tracking-tight">Eklavya Bharat</span>
+          <span className="text-xl font-black text-slate-800 tracking-tight">Anvaya Brain</span>
         </div>
         
         <div className="flex items-center gap-4 sm:gap-6">
@@ -581,7 +581,7 @@ function LandingPage({ onExplore, onPatient }: LandingPageProps) {
             <div className="flex items-center space-x-5">
               <img src={arogyamanasLogo} alt="" className="w-12 h-12 brightness-0 invert" />
               <div className="text-left">
-                <span className="text-2xl font-black tracking-tighter block leading-none">Eklavya Bharat</span>
+                <span className="text-2xl font-black tracking-tighter block leading-none">Anvaya Brain</span>
                 <span className="text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] mt-2 block">Clinical Intelligence</span>
               </div>
             </div>
@@ -597,7 +597,7 @@ function LandingPage({ onExplore, onPatient }: LandingPageProps) {
             </div>
           </div>
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 text-slate-500 text-[10px] font-black uppercase tracking-[0.3em] pt-6 border-t border-white/5">
-            <span>© 2026 Eklavya Bharat · National Mental Health Digitization Project</span>
+            <span>© 2026 Anvaya Brain</span>
             <div className="flex gap-10">
               <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
               <a href="#" className="hover:text-white transition-colors">Terms of Service</a>

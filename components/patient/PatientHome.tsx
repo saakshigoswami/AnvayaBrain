@@ -214,7 +214,7 @@ const PatientHome: React.FC<Props> = ({ firstName, planDate, meds, lastVisit, ho
           </button>
         ))}
       </div>
-      <p className="flex items-center justify-center gap-2 text-sm text-slate-400 pt-2"><HeartHandshake className="w-4 h-4" />Eklavya Bharat</p>
+      <p className="flex items-center justify-center gap-2 text-sm text-slate-400 pt-2"><HeartHandshake className="w-4 h-4" />Anvaya Brain</p>
     </div>
   );
 };

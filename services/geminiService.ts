@@ -1,4 +1,5 @@
 import { Patient, Session, AIInsight, Assessment, PrescriptionItem } from "../types";
+import { buildDeidentifiedRecord } from '../lib/deidentify';
 
 export interface ScanResult {
   rawText: string;
@@ -53,17 +54,9 @@ export class GeminiService {
   }
 
   async analyzePatientHistory(patient: Patient, sessions: Session[], language = 'English'): Promise<AIInsight> {
-    // Send only what the prompt uses; scanned images stay in the browser.
-    return post<AIInsight>('analyzePatientHistory', {
-      language,
-      patient: { name: patient.name, diagnosis: patient.diagnosis, medicalHistory: patient.medicalHistory },
-      sessions: sessions.map(s => ({
-        date: s.date,
-        symptoms: s.symptoms,
-        notes: s.notes,
-        assessments: s.assessments.map(a => ({ type: a.type, score: a.score })),
-      })),
-    });
+    // Only the de-identified record goes to Gemini: no name, date of birth, UHID, hospital name or calendar dates.
+    void sessions;
+    return post<AIInsight>('analyzePatientHistory', { language, record: buildDeidentifiedRecord(patient) });
   }
 
   async interpretTestResult(assessment: Assessment, previousAssessment?: Assessment, language = 'English'): Promise<string> {

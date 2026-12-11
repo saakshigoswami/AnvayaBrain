@@ -9,7 +9,7 @@ export const knPatient: Partial<Record<PatientKey, string>> = {
   'p.login.title': 'ಸ್ವಾಗತ',
   'p.login.sub': 'ನಿಮ್ಮ ಔಷಧಗಳು, ದಾಖಲೆಗಳು ಮತ್ತು ಚಿಕಿತ್ಸೆಯ ಪ್ರಯಾಣವನ್ನು ನೋಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.',
   'p.login.id': 'ರೋಗಿ ಐಡಿ',
-  'p.login.idHint': 'ಈ ಐಡಿಯನ್ನು ನಿಮ್ಮ ಆಸ್ಪತ್ರೆ ನೀಡಿದೆ. ಉದಾಹರಣೆ: B1-P020',
+  'p.login.idHint': 'ಈ ಐಡಿಯನ್ನು ನಿಮ್ಮ ಆಸ್ಪತ್ರೆ ನೀಡಿದೆ. ಉದಾಹರಣೆ: EB-P034',
   'p.login.dob': 'ಹುಟ್ಟಿದ ದಿನಾಂಕ (ಇದೇ ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್)',
   'p.login.day': 'ದಿನ',
   'p.login.month': 'ತಿಂಗಳು',

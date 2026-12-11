@@ -9,7 +9,7 @@ export const bnPatient: Partial<Record<PatientKey, string>> = {
   'p.login.title': 'স্বাগতম',
   'p.login.sub': 'আপনার ওষুধ, নথি ও চিকিৎসার যাত্রা দেখতে সাইন ইন করুন।',
   'p.login.id': 'রোগীর আইডি',
-  'p.login.idHint': 'আপনার হাসপাতাল এই আইডি দিয়েছে। উদাহরণ: B1-P020',
+  'p.login.idHint': 'আপনার হাসপাতাল এই আইডি দিয়েছে। উদাহরণ: EB-P034',
   'p.login.dob': 'জন্মতারিখ (এটিই আপনার পাসওয়ার্ড)',
   'p.login.day': 'দিন',
   'p.login.month': 'মাস',

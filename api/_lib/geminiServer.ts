@@ -65,33 +65,33 @@ export async function scanPrescription(base64Image: string) {
   return JSON.parse(response.text || '{}');
 }
 
-export async function analyzePatientHistory(patient: any, sessions: any[], language: string) {
+export async function analyzePatientHistory(record: any, language: string) {
+  // The record is de-identified in the browser (lib/deidentify.ts). Trim it defensively before it goes to the model.
+  const safe = {
+    pseudoId: String(record?.pseudoId ?? 'unknown').slice(0, 20),
+    ageBand: String(record?.ageBand ?? 'not recorded').slice(0, 20),
+    sex: String(record?.sex ?? 'not recorded').slice(0, 20),
+    diagnosis: String(record?.diagnosis ?? 'not recorded').slice(0, 120),
+    familyHistory: (Array.isArray(record?.familyHistory) ? record.familyHistory : []).slice(0, 20),
+    visits: (Array.isArray(record?.visits) ? record.visits : []).slice(0, 200),
+    scales: (Array.isArray(record?.scales) ? record.scales : []).slice(0, 300),
+    measurements: (Array.isArray(record?.measurements) ? record.measurements : []).slice(0, 300),
+  };
   const prompt = `
-      Analyze the following longitudinal clinical data for patient ${patient?.name}.
+      You are helping a psychiatrist review a de-identified longitudinal record. Time is given as "day N" counted
+      from the first record; hospitals are labelled "Hospital A", "Hospital B".
 
-      Patient Info:
-      Diagnosis: ${patient?.diagnosis || 'None'}
+      RECORD (JSON):
+      ${JSON.stringify(safe)}
 
-      Medical History:
-      ${(patient?.medicalHistory ?? []).map((m: any) => `
-        - Illness: ${m.name} (Started: ${m.startDate})
-        - Medications: ${(m.medications ?? []).map((med: any) => `${med.name} (${med.dosage})`).join(', ')}
-      `).join('\n') || 'None'}
-
-      Session History:
-      ${sessions.map((s: any) => `
-        Date: ${s.date}
-        Symptoms: ${(s.symptoms ?? []).join(', ')}
-        Notes: ${s.notes}
-        Scores: ${(s.assessments ?? []).map((a: any) => `${a.type}: ${a.score}`).join(', ') || 'None'}
-      `).join('\n')}
-
-      IMPORTANT:
-      - Do NOT provide a medical diagnosis.
-      - Correlate psychological trends with chronic medical conditions.
+      RULES:
+      - Use ONLY facts in the record. Do not add symptoms, doses, diagnoses, risks or history that are not in it.
+      - When you state a change, say which days it is between (for example "day 0 to day 140").
+      - If something cannot be judged from the record, say "not recorded" instead of guessing.
+      - Do NOT provide a diagnosis and do not recommend a specific medicine or dose.
+      - Refer to the patient only as "the patient".
       - Write every text field in ${language}. Keep drug names, scale names and numbers exactly as given.
     `;
-
   const response = await client().models.generateContent({
     model: MODEL,
     contents: prompt,
@@ -104,9 +104,8 @@ export async function analyzePatientHistory(patient: any, sessions: any[], langu
           trendAnalysis: { type: Type.STRING },
           clinicalFlags: { type: Type.ARRAY, items: { type: Type.STRING } },
           keyChanges: { type: Type.ARRAY, items: { type: Type.STRING } },
-          confidence: { type: Type.NUMBER },
         },
-        required: ['summary', 'trendAnalysis', 'clinicalFlags', 'keyChanges', 'confidence'],
+        required: ['summary', 'trendAnalysis', 'clinicalFlags', 'keyChanges'],
       },
     },
   });

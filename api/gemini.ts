@@ -27,8 +27,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         return;
       }
       case 'analyzePatientHistory': {
-        const sessions = Array.isArray(b.sessions) ? b.sessions.slice(0, 200) : [];
-        res.status(200).json(await analyzePatientHistory(asObject(b.patient), sessions, language));
+        res.status(200).json(await analyzePatientHistory(asObject(b.record), language));
         return;
       }
       case 'interpretTestResult': {

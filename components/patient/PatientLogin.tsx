@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ShieldCheck, ArrowLeft, Loader2, HeartPulse, KeyRound } from 'lucide-react';
+import { ShieldCheck, ArrowLeft, Loader2, HeartPulse, KeyRound, Stethoscope, ArrowRightLeft } from 'lucide-react';
 import type { Patient } from '../../types';
 import { LanguageSwitcher, useI18n } from '../../lib/i18n';
 import { patientLogin, saveSession } from '../../lib/patientSession';
@@ -11,19 +11,20 @@ const logo = new URL('../../assets/ArogyaManas_logo.png', import.meta.url).href;
 // the richest (many visits, several hospitals, many scanned pages, medicines with times and food advice).
 // Remove, or set VITE_PATIENT_DEMO_LOGINS=off, when real patients are added.
 const DEMO_LOGINS = [
-  { id: 'B1-P024', name: 'Vidya Iyer', dob: '1973-08-23', note: '9 visits · 2 hospitals · 6 medicines with times of day' },
-  { id: 'B1-P036', name: 'Ganesh Naidu', dob: '1966-09-06', note: '9 visits · 3 hospitals · food advice on every medicine' },
-  { id: 'B1-P035', name: 'Harish Patel', dob: '1979-08-30', note: '9 visits · 3 hospitals · 18 pages, 4 kinds of report' },
-  { id: 'B1-P007', name: 'Lakshmi Shetty', dob: '1981-08-19', note: '9 visits · 3 hospitals · 14 pages' },
+  { id: 'EB-P034', name: 'Fatima Banerjee', dob: '2000-10-10', note: '6 visits · 2 hospitals · 10 pages' },
+  { id: 'EB-P032', name: 'Aditya Das', dob: '1996-08-10', note: '9 visits · 2 hospitals · 13 pages' },
+  { id: 'EB-P026', name: 'Imran Das', dob: '1970-06-09', note: '9 visits · 4 medicines · 16 pages' },
+  { id: 'T3-P017', name: 'Rohan Joshi', dob: '1984-03-15', note: '5 visits · 13 pages' },
 ];
 const SHOW_DEMO = (import.meta.env.VITE_PATIENT_DEMO_LOGINS as string | undefined) !== 'off';
 
 interface Props {
   onSuccess: (patient: Patient) => void;
   onBackToDoctor: () => void;
+  onSwitchToDoctor?: () => void;
 }
 
-const PatientLogin: React.FC<Props> = ({ onSuccess, onBackToDoctor }) => {
+const PatientLogin: React.FC<Props> = ({ onSuccess, onBackToDoctor, onSwitchToDoctor }) => {
   const { t } = useI18n();
   const [patientId, setPatientId] = useState('');
   const [day, setDay] = useState('');
@@ -72,11 +73,28 @@ const PatientLogin: React.FC<Props> = ({ onSuccess, onBackToDoctor }) => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-indigo-50 flex flex-col">
       <header className="px-4 sm:px-8 py-4 flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          <img src={logo} alt="Eklavya Bharat" className="w-10 h-10 rounded-xl object-contain" />
-          <span className="text-xl font-black text-slate-800 tracking-tight hidden sm:inline">Eklavya Bharat</span>
-        </div>
-        <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={onBackToDoctor}
+          aria-label={t('p.login.back')}
+          className="flex items-center gap-3 rounded-xl p-1 -ml-1 hover:bg-white/70 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <img src={logo} alt="Anvaya Brain" className="w-10 h-10 rounded-xl object-contain" />
+          <span className="text-xl font-black text-slate-800 tracking-tight hidden sm:inline">Anvaya Brain</span>
+        </button>
+        <div className="flex items-center gap-3 flex-wrap">
+          {onSwitchToDoctor && (
+            <button
+              type="button"
+              onClick={onSwitchToDoctor}
+              className="group inline-flex items-center gap-1.5 h-10 px-4 rounded-full bg-gradient-to-r from-indigo-600 via-violet-600 to-teal-600 text-white text-xs sm:text-sm font-extrabold shadow-md shadow-indigo-200/70 hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <span aria-hidden className="w-2 h-2 rounded-full bg-emerald-300 animate-ping" />
+              <Stethoscope className="w-4 h-4 transition-transform duration-300 group-hover:-rotate-12" aria-hidden />
+              <span>Switch to Doctor App Demo</span>
+              <ArrowRightLeft className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-180" aria-hidden />
+            </button>
+          )}
           <RoleToggle value="patient" onChange={r => r === 'doctor' && onBackToDoctor()} />
           <LanguageSwitcher className="w-40" />
         </div>
@@ -100,7 +118,7 @@ const PatientLogin: React.FC<Props> = ({ onSuccess, onBackToDoctor }) => {
                   onChange={e => setPatientId(e.target.value)}
                   autoComplete="username"
                   autoCapitalize="characters"
-                  placeholder="B1-P020"
+                  placeholder="EB-P034"
                   className={field}
                 />
                 <p className="text-sm text-slate-400 mt-1.5">{t('p.login.idHint')}</p>

@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, X, FileText, BookOpen, AlertTriangle } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, X, FileText, BookOpen, AlertTriangle, Maximize2 } from 'lucide-react';
 import type { Patient, ScannedPrescription } from '../types';
 import { buildTrials, type Trial } from '../lib/journey';
 import { buildVisits } from '../lib/story';
 import { buildBoard, buildTrialEvidence, type StoryBoard, type Tone, type TrialEvidence } from '../lib/storyboard';
 import { useI18n } from '../lib/i18n';
+import StoryTrialChart from './StoryTrialChart';
 
 /*
  * The Story tab: every visit is a card placed around a board-game track. The patient's token walks the
@@ -158,7 +160,7 @@ const Panel: React.FC<{ title: string; children: React.ReactNode }> = ({ title, 
 
 /* ---------- component ---------- */
 
-const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
+const PatientStory: React.FC<{ patient: Patient; extras?: React.ReactNode }> = ({ patient, extras }) => {
   const { t, tn, locale } = useI18n();
   const fmt = useCallback((iso: string) => new Date(iso).toLocaleDateString(locale, { day: 'numeric', month: 'short', year: 'numeric' }), [locale]);
   const look = lookOf(patient.gender);
@@ -171,6 +173,10 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
   const [playing, setPlaying] = useState(false);
   const [openDoc, setOpenDoc] = useState<ScannedPrescription | null>(null);
   const [docFailed, setDocFailed] = useState(false);
+  // Full story: the board fills the whole window; sidebar and navigation are covered until Exit.
+  const [full, setFull] = useState(false);
+  const exitRef = useRef<HTMLButtonElement>(null);
+  const fullBtnRef = useRef<HTMLButtonElement>(null);
 
   // Build after paint so a large record shows the skeleton instead of freezing the tab switch.
   useEffect(() => {
@@ -213,7 +219,7 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
     const ro = new ResizeObserver(entries => setWidth(Math.round(entries[0].contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
-  }, [model]);
+  }, [model, full]);
 
   const geo = useMemo(() => (model && width && !ladder && n > 1 ? boardGeometry(width, n, stageH) : null), [model, width, ladder, n, stageH]);
 
@@ -276,7 +282,7 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
     const lens = geo.pts.map(p => { let s = nearest(p.x, p.y) - base; if (s < 0) s += L; return s; });
     track.current = { L, base, lens };
     if (!anim.current) { pos.current = lens[active] ?? 0; paint(pos.current); }
-  }, [geo, paint]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [geo, paint, full]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Walk from the previous stop to the new one.
   useEffect(() => {
@@ -299,6 +305,18 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
     const id = setTimeout(() => setActive(a => Math.min(a + 1, n - 1)), STEP_MS);
     return () => clearTimeout(id);
   }, [playing, active, n]);
+
+  useEffect(() => {
+    if (!full) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    exitRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !openDoc) setFull(false); };
+    window.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey); };
+  }, [full, openDoc]);
+
+  const exitFull = () => { setFull(false); setTimeout(() => fullBtnRef.current?.focus(), 0); };
 
   useEffect(() => {
     if (!openDoc) return;
@@ -462,7 +480,8 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
     </button>
   );
 
-  return (
+  const content = (
+    <>
     <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start">
       <style>{`
         @keyframes st-hop { to { translate: 0 -7px; } }
@@ -480,7 +499,8 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
         @media (prefers-reduced-motion: reduce) { .st-hop, .st-walk, .st-walk .st-leg-l, .st-walk .st-leg-r, .st-fade { animation: none; } .st-rung { transition: none; } }
       `}</style>
 
-      {/* ---------- the board ---------- */}
+      {/* ---------- the board, with the medicines-and-scores chart under it ---------- */}
+      <div className="min-w-0 space-y-6">
       <div className="bg-white rounded-3xl border border-slate-100 clinical-shadow min-w-0" onKeyDown={e => { if (e.key === 'ArrowRight') go(active + 1); if (e.key === 'ArrowLeft') go(active - 1); }}>
         <div className="flex flex-wrap items-end justify-between gap-4 px-5 sm:px-7 pt-6">
           <div className="min-w-0">
@@ -489,6 +509,11 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
             <p className="text-xs text-slate-500 mt-1">{t('st.sub', { visits: tn('n.visit', n), from: fmt(stops[0].visit.date), to: fmt(stops[n - 1].visit.date) })}</p>
           </div>
           <div className="flex items-center gap-2">
+            {!full && (
+              <button ref={fullBtnRef} onClick={() => setFull(true)} className="flex items-center px-4 py-2.5 rounded-full border border-indigo-200 bg-indigo-50 text-indigo-700 text-xs font-bold hover:bg-indigo-100 transition mr-1">
+                <Maximize2 className="w-3.5 h-3.5 mr-1.5" />{t('st.full' as any)}
+              </button>
+            )}
             <button onClick={() => go(active - 1)} disabled={active === 0} aria-label={t('st.prev')} className="w-9 h-9 rounded-full border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 disabled:opacity-35 transition"><ChevronLeft className="w-4 h-4" /></button>
             <button onClick={togglePlay} className="flex items-center px-4 py-2.5 rounded-full bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition">
               {playing ? <Pause className="w-3.5 h-3.5 mr-1.5" /> : atEnd ? <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> : <Play className="w-3.5 h-3.5 mr-1.5" />}
@@ -548,8 +573,11 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
         </div>
       </div>
 
+      <StoryTrialChart patient={patient} />
+      </div>
+
       {/* ---------- what the whole story adds up to ---------- */}
-      <div className="grid gap-5 min-w-0 xl:sticky xl:top-4">
+      <div className="grid gap-5 min-w-0 xl:sticky xl:top-0">
         <Panel title={t('st.take.title')}>
           <ol className="space-y-3">
             {takeaways.map((l, i) => (
@@ -612,11 +640,13 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
             </div>
           </Panel>
         )}
+
+        {extras}
       </div>
 
       {openDoc && (
         <div className="fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label={t('st.openDoc')} onClick={() => setOpenDoc(null)}>
-          <div className="relative bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-auto" onClick={e => e.stopPropagation()}>
+          <div className="relative bg-white rounded-3xl max-w-2xl w-full max-h-[calc(90vh/var(--app-zoom,1))] overflow-auto" onClick={e => e.stopPropagation()}>
             <div className="sticky top-0 flex items-center justify-between px-5 py-3 bg-white/95 border-b border-slate-100">
               <p className="text-xs font-bold text-slate-600 truncate">{[openDoc.hospitalName, fmt(openDoc.date)].filter(Boolean).join(' · ')}</p>
               <button onClick={() => setOpenDoc(null)} aria-label={t('st.close')} className="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500"><X className="w-4 h-4" /></button>
@@ -626,6 +656,26 @@ const PatientStory: React.FC<{ patient: Patient }> = ({ patient }) => {
         </div>
       )}
     </div>
+    </>
+  );
+
+  if (!full) return content;
+  return (
+    <>
+      <div className="bg-white rounded-3xl border border-slate-100 clinical-shadow p-10 text-center text-sm text-slate-500">{t('st.fullOpen' as any)}</div>
+      {createPortal(
+        <div className="fixed inset-0 z-[200] bg-slate-50 overflow-auto" role="dialog" aria-modal="true" aria-label={t('st.title', { name: patient.name.split(' ')[0] })}>
+          <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-6 py-3 bg-white/90 backdrop-blur border-b border-slate-100">
+            <p className="flex items-center text-[10px] font-black uppercase tracking-widest text-slate-400"><BookOpen className="w-3.5 h-3.5 mr-1.5" aria-hidden />{t('st.full' as any)}</p>
+            <button ref={exitRef} onClick={exitFull} className="flex items-center px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-slate-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-300 transition">
+              <X className="w-4 h-4 mr-1.5" />{t('st.exitFull' as any)}
+            </button>
+          </div>
+          <div className="max-w-[1600px] mx-auto p-6">{content}</div>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 };
 

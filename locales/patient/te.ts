@@ -9,7 +9,7 @@ export const tePatient: Partial<Record<PatientKey, string>> = {
   'p.login.title': 'స్వాగతం',
   'p.login.sub': 'మీ మందులు, రికార్డులు, చికిత్స ప్రయాణం చూడటానికి సైన్ ఇన్ చేయండి.',
   'p.login.id': 'రోగి ఐడి',
-  'p.login.idHint': 'ఈ ఐడిని మీ ఆసుపత్రి ఇచ్చింది. ఉదాహరణ: B1-P020',
+  'p.login.idHint': 'ఈ ఐడిని మీ ఆసుపత్రి ఇచ్చింది. ఉదాహరణ: EB-P034',
   'p.login.dob': 'పుట్టిన తేదీ (ఇదే మీ పాస్‌వర్డ్)',
   'p.login.day': 'రోజు',
   'p.login.month': 'నెల',

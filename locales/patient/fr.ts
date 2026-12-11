@@ -9,7 +9,7 @@ export const frPatient: Partial<Record<PatientKey, string>> = {
   'p.login.title': 'Bienvenue',
   'p.login.sub': 'Connectez-vous pour voir vos médicaments, vos dossiers et votre parcours de soins.',
   'p.login.id': 'Identifiant patient',
-  'p.login.idHint': 'Votre hôpital vous a donné cet identifiant. Exemple : B1-P020',
+  'p.login.idHint': 'Votre hôpital vous a donné cet identifiant. Exemple : EB-P034',
   'p.login.dob': 'Date de naissance (c’est votre mot de passe)',
   'p.login.day': 'Jour',
   'p.login.month': 'Mois',

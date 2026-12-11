@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "lint": "tsc --noEmit",
     "test": "node scripts/test_runner.js",
-    "deck:pptx": "node scripts/generate_pptx.js"
+    "deck:pptx": "node scripts/generate_pptx.js",
+    "build:cloudrun": "vite build && node scripts/build-server.mjs",
+    "start": "node server/cloudrun.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.40.0",

@@ -19,8 +19,8 @@ const Collaborations: React.FC = () => {
           <h1 className="text-3xl font-bold text-slate-800">Team Distribution</h1>
           <p className="text-slate-500 mt-1">Coordinate with collaborating psychiatrists and psychologists.</p>
         </div>
-        <button className="flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition font-semibold shadow-sm">
-          <UserPlus className="w-5 h-5 mr-2" />
+        <button className="flex items-center h-10 px-4 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition text-sm font-bold shadow-sm">
+          <UserPlus className="w-4 h-4 mr-2" />
           Connect Professional
         </button>
       </div>

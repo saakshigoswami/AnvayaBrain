@@ -128,17 +128,17 @@ const ClinicalInsights: React.FC<ClinicalInsightsProps> = ({ patients }) => {
       <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
         <div className="xl:col-span-3 space-y-8">
           {/* Chart 1: Hospital Census */}
-          <div className="bg-white p-8 rounded-2xl border border-slate-100 clinical-shadow">
-            <div className="flex justify-between items-center mb-8">
+          <div className="bg-white p-6 rounded-2xl border border-slate-100 clinical-shadow">
+            <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center tracking-tight">
                 <Users className="w-5 h-5 mr-2 text-indigo-600" />
                 Hospital Census by Diagnosis
               </h3>
             </div>
             
-            <div className="h-[500px] w-full">
+            <div className="w-full" style={{ height: Math.max(220, chartData.length * 44 + 40) }}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 180, bottom: 5 }}>
+                <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 24, left: 8, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f1f5f9" />
                   <XAxis type="number" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 700}} />
                   <YAxis 
@@ -189,17 +189,17 @@ const ClinicalInsights: React.FC<ClinicalInsightsProps> = ({ patients }) => {
           </div>
 
           {/* Chart 2: Treatment Efficacy */}
-          <div className="bg-white p-8 rounded-2xl border border-slate-100 clinical-shadow">
-            <div className="flex justify-between items-center mb-8">
+          <div className="bg-white p-6 rounded-2xl border border-slate-100 clinical-shadow">
+            <div className="flex justify-between items-center mb-4">
               <h3 className="text-lg font-black text-slate-800 flex items-center tracking-tight">
                 <Activity className="w-5 h-5 mr-2 text-emerald-500" />
                 Treatment Efficacy (Avg. Recovery %)
               </h3>
             </div>
             
-            <div className="h-[500px] w-full">
+            <div className="w-full" style={{ height: Math.max(220, chartData.length * 44 + 40) }}>
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 30, left: 180, bottom: 5 }}>
+                <BarChart data={chartData} layout="vertical" margin={{ top: 5, right: 24, left: 8, bottom: 5 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f1f5f9" />
                   <XAxis type="number" domain={[0, 100]} unit="%" axisLine={false} tickLine={false} tick={{fill: '#94a3b8', fontSize: 11, fontWeight: 700}} />
                   <YAxis 

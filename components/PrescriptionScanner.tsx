@@ -48,6 +48,15 @@ interface PrescriptionScannerProps {
   initialPatient?: InitialScanPatientContext;
 }
 
+const DEMO_IMAGE = '/demo/demo_prescription_blacked_out.jpg';
+const DEMO_PATIENT = {
+  uhid: 'DEMO/2026/001',
+  name: 'Demo Patient (Judges)',
+  age: '41',
+  gender: 'Male',
+  hospital: 'Central Hospital Psychiatry OPD',
+};
+
 const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
   onComplete,
   onCancel,
@@ -59,8 +68,10 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
   const [step, setStep] = useState<'ocr' | 'parsing'>('ocr');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Reader Engine: Fine-tuned Gemma 4 E4B (default) vs Gemini Cloud
-  const [readerEngine, setReaderEngine] = useState<'gemma' | 'gemini'>('gemma');
+  // Reader Engine: Gemini Cloud is the default on the web demo. Gemma 4 E4B runs on the clinic's own edge device,
+  // so it can only be chosen when its local server is reachable.
+  const [readerEngine, setReaderEngine] = useState<'gemma' | 'gemini'>('gemini');
+  const [demoLoading, setDemoLoading] = useState(false);
   const [gemmaHealth, setGemmaHealth] = useState<GemmaHealth | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
 
@@ -141,6 +152,40 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
     setIntakeHospital('Central Hospital Psychiatry OPD');
     setConsentCare(true);
     setErrorMsg(null);
+  };
+
+  // Demo for judges: a synthetic prescription with identity already blacked out, plus a demo identity for the
+  // hospital record. If the scanner was opened from a patient's page, that patient's details are kept.
+  const useDemoPrescription = async () => {
+    setDemoLoading(true);
+    setErrorMsg(null);
+    try {
+      const blob = await fetch(DEMO_IMAGE).then(r => {
+        if (!r.ok) throw new Error('Could not load the demo prescription.');
+        return r.blob();
+      });
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error('Could not read the demo prescription.'));
+        reader.readAsDataURL(blob);
+      });
+      setFile(new File([blob], 'demo_prescription_blacked_out.jpg', { type: 'image/jpeg' }));
+      setPreview(dataUrl);
+      if (!initialPatient?.uhid && !initialPatient?.name) {
+        setUhid(DEMO_PATIENT.uhid);
+        setPatientName(DEMO_PATIENT.name);
+        setPatientAge(DEMO_PATIENT.age);
+        setPatientGender(DEMO_PATIENT.gender);
+        setIntakeHospital(DEMO_PATIENT.hospital);
+      }
+      setConsentCare(true);
+      if (!gemmaHealth?.ready) setReaderEngine('gemini');
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Could not load the demo prescription.');
+    } finally {
+      setDemoLoading(false);
+    }
   };
 
   const processPrescription = async () => {
@@ -281,7 +326,7 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
     <div className="fixed inset-0 z-[100] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div
         className={`bg-white rounded-3xl shadow-2xl overflow-hidden transition-all duration-500 flex flex-col ${
-          status === 'review' ? 'max-w-7xl w-full h-[95vh]' : 'max-w-2xl w-full max-h-[94vh]'
+          status === 'review' ? 'max-w-7xl w-full h-[calc(95vh/var(--app-zoom,1))]' : status === 'idle' ? 'max-w-6xl w-full max-h-[calc(94vh/var(--app-zoom,1))]' : 'max-w-2xl w-full max-h-[calc(94vh/var(--app-zoom,1))]'
         }`}
       >
         {/* Header */}
@@ -307,7 +352,8 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
         {/* Content */}
         <div className="flex-1 overflow-y-auto flex flex-col">
           {status === 'idle' && (
-            <div className="p-8 space-y-6">
+            <div className="p-6 grid lg:grid-cols-2 gap-6 items-start">
+             <div className="space-y-5 min-w-0">
               {errorMsg && (
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-start gap-2.5">
                   <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -458,7 +504,9 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
                   <button
                     type="button"
                     onClick={() => setReaderEngine('gemma')}
-                    className={`p-3.5 rounded-2xl border-2 text-left transition flex items-start gap-3 ${
+                    disabled={!gemmaHealth?.ready}
+                    aria-disabled={!gemmaHealth?.ready}
+                    className={`p-3.5 rounded-2xl border-2 text-left transition flex items-start gap-3 disabled:opacity-60 disabled:cursor-not-allowed ${
                       readerEngine === 'gemma'
                         ? 'border-indigo-600 bg-indigo-50/50'
                         : 'border-slate-200 bg-white hover:border-slate-300'
@@ -474,7 +522,9 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-800">Gemma 4 E4B + LoRA v2 (Clinic)</p>
                       <p className="text-[11px] text-slate-500 mt-0.5">
-                        Fine-tuned local reader with token-level confidence intervals
+                        {gemmaHealth?.ready
+                          ? 'Fine-tuned local reader with token-level confidence intervals'
+                          : 'Runs on the clinic\'s own edge device, so the page never leaves the clinic. Not reachable from this web demo; please use Gemini.'}
                       </p>
                     </div>
                   </button>
@@ -496,7 +546,7 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
                       <Cloud className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-slate-800">Gemini Vision (Cloud Fallback)</p>
+                      <p className="text-xs font-bold text-slate-800">Gemini Vision (Cloud) · Demo default</p>
                       <p className="text-[11px] text-slate-500 mt-0.5">
                         Fast cloud transcription of de-identified pages
                       </p>
@@ -505,14 +555,58 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
                 </div>
               </div>
 
+             </div>
+             <div className="space-y-4 min-w-0">
               {/* Step 3: Upload Already De-Identified Prescription */}
               <div className="space-y-2">
                 <span className="text-[11px] font-black uppercase tracking-widest text-slate-700 block">
                   3. Select Already De-Identified Prescription Image *
                 </span>
+                {!preview && (
+                  <div className="flex flex-col sm:flex-row items-center sm:items-stretch gap-4 p-4 rounded-2xl border border-indigo-200 bg-indigo-50/60">
+                    <button
+                      type="button"
+                      onClick={useDemoPrescription}
+                      disabled={demoLoading}
+                      className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      aria-label="Attach the demo prescription"
+                    >
+                      <img
+                        src={DEMO_IMAGE}
+                        alt="Demo prescription with patient identity blacked out"
+                        className="w-40 h-56 object-cover object-top rounded-xl border border-slate-200 bg-white shadow-sm hover:shadow-md transition"
+                      />
+                    </button>
+                    <div className="min-w-0 flex-1 flex flex-col justify-center text-center sm:text-left">
+                      <p className="text-sm font-bold text-slate-800">Try it with our demo prescription</p>
+                      <p className="text-xs text-slate-600 mt-1">
+                        A synthetic psychiatry OPD page with the patient&apos;s name, registration number and MRN label
+                        already blacked out. Attaching it also fills in a demo UHID and patient details.
+                      </p>
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 mt-3">
+                        <button
+                          type="button"
+                          onClick={useDemoPrescription}
+                          disabled={demoLoading}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold hover:bg-indigo-700 disabled:opacity-60 transition"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          {demoLoading ? 'Attaching…' : 'Attach demo prescription'}
+                        </button>
+                        <a
+                          href={DEMO_IMAGE}
+                          download="demo_prescription_blacked_out.jpg"
+                          className="text-xs font-semibold text-indigo-600 hover:underline"
+                        >
+                          Download image
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full h-48 border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group"
+                  className={`w-full ${preview ? 'h-[22rem]' : 'h-32'} border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center cursor-pointer hover:border-indigo-400 hover:bg-indigo-50/30 transition-all group`}
                 >
                   {preview ? (
                     <img
@@ -522,11 +616,11 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
                     />
                   ) : (
                     <>
-                      <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                        <Upload className="w-6 h-6 text-slate-400 group-hover:text-indigo-600" />
+                      <div className="w-10 h-10 bg-slate-50 rounded-2xl flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
+                        <Upload className="w-5 h-5 text-slate-400 group-hover:text-indigo-600" />
                       </div>
-                      <p className="font-bold text-sm text-slate-700">
-                        Click to select de-identified prescription (e.g. prescription1_blacked_out.jpg)
+                      <p className="font-bold text-sm text-slate-700 text-center px-4">
+                        Or upload your own de-identified prescription
                       </p>
                       <p className="text-xs text-slate-400 mt-1">
                         Name, UHID &amp; phone blacked out · Supports JPG, PNG
@@ -552,6 +646,7 @@ const PrescriptionScanner: React.FC<PrescriptionScannerProps> = ({
                   ? 'Process De-Identified Prescription with Gemma 4 E4B'
                   : 'Process De-Identified Prescription with Gemini'}
               </button>
+             </div>
             </div>
           )}
 

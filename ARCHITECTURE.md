@@ -110,7 +110,7 @@ flowchart TD
 
 ### Tier 3: Encrypted Consent Vault (Supabase Postgres)
 - **Role**: Central clinical repository and cryptographic access control layer.
-- **Location**: Supabase Cloud (Project: `ybvbecrpxifbpohelwpk`) / Self-hosted Postgres in enterprise hospital deployments.
+- **Location**: Supabase Cloud / Self-hosted Postgres in enterprise hospital deployments.
 - **Tables**:
   - `patient_pseudonyms`: Maps `real_patient_id` to random `pseudo_id` (UUIDv4).
   - `consents`: State machine tracking `consent_care` (boolean), `consent_improve` (boolean), `granted_at`, and `revoked_at`.
